@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -89,23 +89,20 @@ export default function Parcelamento() {
             Seu pedido foi recebido com sucesso. Você receberá uma confirmação em breve.
           </p>
           <div className="flex gap-3 justify-center">
-            <Link href="/pedidos">
-              <button className="btn-neon px-6 py-2.5 rounded-xl font-semibold text-sm">
-                Meus Pedidos
-              </button>
-            </Link>
-            <Link href="/catalogo">
-              <button
-                className="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all"
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.15)",
-                  color: "rgba(255,255,255,0.7)",
-                }}
-              >
-                Continuar Comprando
-              </button>
-            </Link>
+            <button className="btn-neon px-6 py-2.5 rounded-xl font-semibold text-sm" onClick={() => navigate("/pedidos")}>
+              Meus Pedidos
+            </button>
+            <button
+              className="px-6 py-2.5 rounded-xl font-semibold text-sm transition-all"
+              style={{
+                background: "rgba(255,255,255,0.05)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "rgba(255,255,255,0.7)",
+              }}
+              onClick={() => navigate("/catalogo")}
+            >
+              Continuar Comprando
+            </button>
           </div>
         </div>
       </div>
@@ -118,9 +115,7 @@ export default function Parcelamento() {
         <div className="text-center">
           <ShoppingBag size={64} className="mx-auto mb-4" style={{ color: "rgba(255,255,255,0.2)" }} />
           <p className="text-lg font-bold text-white mb-4">Carrinho vazio</p>
-          <Link href="/catalogo">
-            <button className="btn-neon px-6 py-2.5 rounded-xl text-sm">Ver Catálogo</button>
-          </Link>
+          <button className="btn-neon px-6 py-2.5 rounded-xl text-sm" onClick={() => navigate("/catalogo")}>Ver Catálogo</button>
         </div>
       </div>
     );
@@ -135,11 +130,9 @@ export default function Parcelamento() {
       <div className="container max-w-3xl">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Link href="/carrinho">
-            <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }}>
-              <ArrowLeft size={20} />
-            </button>
-          </Link>
+          <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }} onClick={() => navigate("/carrinho")}>
+            <ArrowLeft size={20} />
+          </button>
           <div>
             <h1
               className="text-3xl font-black text-white"

@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -56,11 +56,9 @@ export default function Carrinho() {
       <div className="container">
         {/* Header */}
         <div className="flex items-center gap-4 mb-8">
-          <Link href="/catalogo">
-            <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }}>
-              <ArrowLeft size={20} />
-            </button>
-          </Link>
+          <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }} onClick={() => navigate("/catalogo")}>
+            <ArrowLeft size={20} />
+          </button>
           <div>
             <h1
               className="text-3xl font-black text-white"
@@ -81,11 +79,9 @@ export default function Carrinho() {
             <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
               Adicione produtos para começar suas compras.
             </p>
-            <Link href="/catalogo">
-              <button className="btn-neon px-8 py-3 rounded-xl font-semibold">
-                Ver Catálogo
-              </button>
-            </Link>
+            <button className="btn-neon px-8 py-3 rounded-xl font-semibold" onClick={() => navigate("/catalogo")}>
+              Ver Catálogo
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -125,14 +121,13 @@ export default function Carrinho() {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <Link href={`/produto/${item.product.slug}`}>
-                        <p
-                          className="font-semibold text-sm leading-tight mb-1 hover:text-neon transition-colors"
-                          style={{ color: "rgba(255,255,255,0.9)" }}
-                        >
-                          {item.product.name}
-                        </p>
-                      </Link>
+                      <p
+                        className="font-semibold text-sm leading-tight mb-1 hover:text-neon transition-colors cursor-pointer"
+                        style={{ color: "rgba(255,255,255,0.9)" }}
+                        onClick={() => navigate(`/produto/${item.product.slug}`)}
+                      >
+                        {item.product.name}
+                      </p>
                       {item.product.storage && (
                         <p className="text-xs mb-2" style={{ color: "rgba(255,255,255,0.4)" }}>
                           {item.product.storage}
@@ -262,18 +257,17 @@ export default function Carrinho() {
                   Finalizar Compra
                 </button>
 
-                <Link href="/catalogo">
-                  <button
-                    className="w-full mt-3 py-3 rounded-xl text-sm font-semibold transition-all"
-                    style={{
-                      background: "rgba(255,255,255,0.04)",
-                      border: "1px solid rgba(255,255,255,0.1)",
-                      color: "rgba(255,255,255,0.6)",
-                    }}
-                  >
-                    Continuar Comprando
-                  </button>
-                </Link>
+                <button
+                  className="w-full mt-3 py-3 rounded-xl text-sm font-semibold transition-all"
+                  style={{
+                    background: "rgba(255,255,255,0.04)",
+                    border: "1px solid rgba(255,255,255,0.1)",
+                    color: "rgba(255,255,255,0.6)",
+                  }}
+                  onClick={() => navigate("/catalogo")}
+                >
+                  Continuar Comprando
+                </button>
               </div>
             </div>
           </div>

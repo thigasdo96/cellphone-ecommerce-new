@@ -1,4 +1,4 @@
-import { useParams, Link } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -9,6 +9,7 @@ import { useState } from "react";
 export default function Produto() {
   const { slug } = useParams<{ slug: string }>();
   const { isAuthenticated, user } = useAuth();
+  const [, navigate] = useLocation();
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const utils = trpc.useUtils();
@@ -64,11 +65,9 @@ export default function Produto() {
         <div className="text-center">
           <p className="text-2xl mb-4">😕</p>
           <p style={{ color: "rgba(255,255,255,0.6)" }}>Produto não encontrado</p>
-          <Link href="/catalogo">
-            <button className="mt-4 btn-neon px-6 py-2 rounded-xl text-sm">
-              Voltar ao Catálogo
-            </button>
-          </Link>
+          <button className="mt-4 btn-neon px-6 py-2 rounded-xl text-sm" onClick={() => navigate("/catalogo")}>
+            Voltar ao Catálogo
+          </button>
         </div>
       </div>
     );
@@ -102,15 +101,14 @@ export default function Produto() {
     <div className="min-h-screen py-8">
       <div className="container">
         {/* Back */}
-        <Link href="/catalogo">
-          <button
-            className="flex items-center gap-2 mb-6 text-sm transition-all"
-            style={{ color: "rgba(255,255,255,0.5)" }}
-          >
-            <ArrowLeft size={16} />
-            Voltar ao Catálogo
-          </button>
-        </Link>
+        <button
+          className="flex items-center gap-2 mb-6 text-sm transition-all"
+          style={{ color: "rgba(255,255,255,0.5)" }}
+          onClick={() => navigate("/catalogo")}
+        >
+          <ArrowLeft size={16} />
+          Voltar ao Catálogo
+        </button>
 
         {/* Product Main */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">

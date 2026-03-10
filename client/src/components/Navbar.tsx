@@ -10,7 +10,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const loginRef = useRef<HTMLDivElement>(null);
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
 
   const cartQuery = trpc.cart.get.useQuery(undefined, { enabled: isAuthenticated });
@@ -46,9 +46,9 @@ export default function Navbar() {
     >
       <div className="container">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
+          {/* Logo — plain <a> via Link, no nested button */}
           <Link href="/">
-            <div className="flex items-center gap-2 group">
+            <div className="flex items-center gap-2 group cursor-pointer">
               <div
                 style={{
                   background: "var(--brand-green)",
@@ -94,6 +94,7 @@ export default function Navbar() {
                     transition: "all 0.2s",
                     borderBottom: isActive(link.href) ? "2px solid var(--brand-green)" : "2px solid transparent",
                     paddingBottom: "2px",
+                    cursor: "pointer",
                   }}
                   className="hover:text-neon"
                 >
@@ -105,31 +106,30 @@ export default function Navbar() {
 
           {/* Right Side Actions */}
           <div className="flex items-center gap-3">
-            {/* Cart */}
-            <Link href="/carrinho">
-              <button
-                className="relative p-2 rounded-lg transition-all"
-                style={{ color: "rgba(255,255,255,0.8)" }}
-                title="Carrinho"
-              >
-                <ShoppingCart size={22} />
-                {cartCount > 0 && (
-                  <span
-                    className="absolute -top-1 -right-1 flex items-center justify-center text-xs font-bold rounded-full"
-                    style={{
-                      background: "var(--brand-yellow)",
-                      color: "#000",
-                      width: 18,
-                      height: 18,
-                      fontSize: "0.65rem",
-                      boxShadow: "0 0 6px rgba(255,255,0,0.5)",
-                    }}
-                  >
-                    {cartCount}
-                  </span>
-                )}
-              </button>
-            </Link>
+            {/* Cart — button only, navigate programmatically */}
+            <button
+              className="relative p-2 rounded-lg transition-all"
+              style={{ color: "rgba(255,255,255,0.8)" }}
+              title="Carrinho"
+              onClick={() => navigate("/carrinho")}
+            >
+              <ShoppingCart size={22} />
+              {cartCount > 0 && (
+                <span
+                  className="absolute -top-1 -right-1 flex items-center justify-center text-xs font-bold rounded-full"
+                  style={{
+                    background: "var(--brand-yellow)",
+                    color: "#000",
+                    width: 18,
+                    height: 18,
+                    fontSize: "0.65rem",
+                    boxShadow: "0 0 6px rgba(255,255,0,0.5)",
+                  }}
+                >
+                  {cartCount}
+                </span>
+              )}
+            </button>
 
             {/* Account / Login */}
             <div className="relative" ref={loginRef}>
@@ -168,16 +168,15 @@ export default function Navbar() {
                           <p className="text-xs" style={{ color: "rgba(255,255,255,0.5)" }}>{user?.email ?? ""}</p>
                         </div>
                       </div>
-                      <Link href="/pedidos">
-                        <button
-                          className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm mb-2 transition-all"
-                          style={{ color: "rgba(255,255,255,0.8)", background: "rgba(255,255,255,0.05)" }}
-                          onClick={() => setLoginOpen(false)}
-                        >
-                          <Package size={16} />
-                          Meus Pedidos
-                        </button>
-                      </Link>
+                      {/* Meus Pedidos — button only, no Link wrapper */}
+                      <button
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm mb-2 transition-all"
+                        style={{ color: "rgba(255,255,255,0.8)", background: "rgba(255,255,255,0.05)" }}
+                        onClick={() => { navigate("/pedidos"); setLoginOpen(false); }}
+                      >
+                        <Package size={16} />
+                        Meus Pedidos
+                      </button>
                       <button
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all"
                         style={{ color: "rgba(255,100,100,0.9)", background: "rgba(255,0,0,0.05)" }}
@@ -241,7 +240,7 @@ export default function Navbar() {
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <div
-                  className="block px-4 py-3 text-sm font-medium"
+                  className="block px-4 py-3 text-sm font-medium cursor-pointer"
                   style={{
                     color: isActive(link.href) ? "var(--brand-green)" : "rgba(255,255,255,0.75)",
                     borderLeft: isActive(link.href) ? "3px solid var(--brand-green)" : "3px solid transparent",

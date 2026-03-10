@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
@@ -14,6 +14,7 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.R
 
 export default function Pedidos() {
   const { isAuthenticated } = useAuth();
+  const [, navigate] = useLocation();
   const ordersQuery = trpc.orders.list.useQuery(undefined, { enabled: isAuthenticated });
 
   if (!isAuthenticated) {
@@ -34,11 +35,9 @@ export default function Pedidos() {
     <div className="min-h-screen py-8">
       <div className="container max-w-2xl">
         <div className="flex items-center gap-4 mb-8">
-          <Link href="/">
-            <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }}>
-              <ArrowLeft size={20} />
-            </button>
-          </Link>
+          <button className="p-2 rounded-lg" style={{ color: "rgba(255,255,255,0.5)" }} onClick={() => navigate("/")}>
+            <ArrowLeft size={20} />
+          </button>
           <div>
             <h1
               className="text-3xl font-black text-white"
@@ -69,11 +68,9 @@ export default function Pedidos() {
             <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.4)" }}>
               Seus pedidos aparecerão aqui após a compra.
             </p>
-            <Link href="/catalogo">
-              <button className="btn-neon px-8 py-3 rounded-xl font-semibold">
-                Fazer Primeira Compra
-              </button>
-            </Link>
+            <button className="btn-neon px-8 py-3 rounded-xl font-semibold" onClick={() => navigate("/catalogo")}>
+              Fazer Primeira Compra
+            </button>
           </div>
         ) : (
           <div className="space-y-4">

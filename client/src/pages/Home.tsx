@@ -1,10 +1,11 @@
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useEffect } from "react";
-import { ShoppingBag, MapPin, Star, Zap, Shield, Truck } from "lucide-react";
+import { MapPin, Zap, Shield, Truck } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 
 export default function Home() {
+  const [, navigate] = useLocation();
   const seedMutation = trpc.products.seed.useMutation();
   const productsQuery = trpc.products.list.useQuery({});
 
@@ -64,20 +65,20 @@ export default function Home() {
             </p>
 
             <div className="flex flex-wrap gap-4">
-              <Link href="/catalogo">
-                <button
-                  className="px-8 py-3 rounded-xl font-bold text-base btn-yellow"
-                  style={{ fontFamily: "Orbitron, sans-serif", letterSpacing: "0.05em" }}
-                >
-                  VER CATÁLOGO
-                </button>
-              </Link>
-              <Link href="/mapa">
-                <button className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm btn-neon">
-                  <MapPin size={16} />
-                  Nossa Loja
-                </button>
-              </Link>
+              <button
+                className="px-8 py-3 rounded-xl font-bold text-base btn-yellow"
+                style={{ fontFamily: "Orbitron, sans-serif", letterSpacing: "0.05em" }}
+                onClick={() => navigate("/catalogo")}
+              >
+                VER CATÁLOGO
+              </button>
+              <button
+                className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm btn-neon"
+                onClick={() => navigate("/mapa")}
+              >
+                <MapPin size={16} />
+                Nossa Loja
+              </button>
             </div>
           </div>
 
@@ -137,11 +138,12 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <Link href="/catalogo">
-              <button className="btn-yellow px-6 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap">
-                APROVEITAR AGORA
-              </button>
-            </Link>
+            <button
+              className="btn-yellow px-6 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap"
+              onClick={() => navigate("/catalogo")}
+            >
+              APROVEITAR AGORA
+            </button>
           </div>
         </div>
       </section>
@@ -162,11 +164,12 @@ export default function Home() {
                 style={{ background: "var(--brand-green)", boxShadow: "0 0 8px rgba(0,255,0,0.5)" }}
               />
             </div>
-            <Link href="/catalogo">
-              <button className="btn-neon px-4 py-2 rounded-lg text-sm">
-                Ver todos →
-              </button>
-            </Link>
+            <button
+              className="btn-neon px-4 py-2 rounded-lg text-sm"
+              onClick={() => navigate("/catalogo")}
+            >
+              Ver todos →
+            </button>
           </div>
 
           {productsQuery.isLoading ? (
@@ -272,24 +275,24 @@ export default function Home() {
                 parcelamento facilitado e entrega rápida para todo o Brasil. Venha nos visitar!
               </p>
               <div className="flex gap-4 mt-6">
-                <Link href="/catalogo">
-                  <button className="btn-neon px-6 py-2.5 rounded-xl font-semibold text-sm">
-                    Ver Produtos
-                  </button>
-                </Link>
-                <Link href="/mapa">
-                  <button
-                    className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all"
-                    style={{
-                      background: "rgba(255,255,255,0.05)",
-                      border: "1px solid rgba(255,255,255,0.15)",
-                      color: "rgba(255,255,255,0.7)",
-                    }}
-                  >
-                    <MapPin size={16} />
-                    Como Chegar
-                  </button>
-                </Link>
+                <button
+                  className="btn-neon px-6 py-2.5 rounded-xl font-semibold text-sm"
+                  onClick={() => navigate("/catalogo")}
+                >
+                  Ver Produtos
+                </button>
+                <button
+                  className="flex items-center gap-2 px-6 py-2.5 rounded-xl font-semibold text-sm transition-all"
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    border: "1px solid rgba(255,255,255,0.15)",
+                    color: "rgba(255,255,255,0.7)",
+                  }}
+                  onClick={() => navigate("/mapa")}
+                >
+                  <MapPin size={16} />
+                  Como Chegar
+                </button>
               </div>
             </div>
           </div>
