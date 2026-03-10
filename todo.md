@@ -1,4 +1,4 @@
-# Project TODO - ALLCELL E-commerce
+# Project TODO - ALECELL E-commerce
 
 ## Backend / Database
 - [x] Schema: tabelas products, categories, cart, cart_items, orders, order_items, reviews
@@ -31,3 +31,10 @@
 - [x] Vitest: carrinho router (get)
 - [x] Vitest: parcelamento (calculate, juros, à vista)
 - [x] Vitest: auth (me, logout)
+
+## Ajustes de Marca e Serviços
+- [x] Renomear ALLCELL → ALECELL em todos os arquivos
+- [x] Ajustar produtos seed para Apple e Xiaomi apenas
+- [x] Adicionar página de Conserto de Celulares
+- [x] Adicionar link "Conserto" na Navbar
+- [x] Adicionar seção de conserto na Home

@@ -29,6 +29,7 @@ export default function Navbar() {
   const navLinks = [
     { href: "/", label: "Home" },
     { href: "/catalogo", label: "Catálogo" },
+    { href: "/conserto", label: "Conserto" },
     { href: "/mapa", label: "Nossa Loja" },
   ];
 
@@ -75,7 +76,7 @@ export default function Navbar() {
                   textShadow: "0 0 10px rgba(0,255,0,0.5)",
                 }}
               >
-                ALLCELL
+                ALECELL
               </span>
             </div>
           </Link>
@@ -198,7 +199,7 @@ export default function Navbar() {
                             textShadow: "0 0 8px rgba(0,255,0,0.5)",
                           }}
                         >
-                          ALLCELL
+                          ALECELL
                         </span>
                         <p className="text-xs mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
                           Entre para acessar sua conta

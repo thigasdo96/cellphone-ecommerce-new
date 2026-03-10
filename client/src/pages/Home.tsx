@@ -1,7 +1,7 @@
 import { useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { useEffect } from "react";
-import { MapPin, Zap, Shield, Truck } from "lucide-react";
+import { MapPin, Zap, Shield, Truck, Wrench } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 
 export default function Home() {
@@ -60,8 +60,9 @@ export default function Home() {
             </h1>
 
             <p className="text-lg mb-8" style={{ color: "rgba(255,255,255,0.65)", lineHeight: 1.7 }}>
-              Apple, Xiaomi, Samsung, Motorola — os top lançamentos com os melhores preços e
-              parcelamento em até <span style={{ color: "var(--brand-yellow)", fontWeight: 700 }}>12x sem juros</span>.
+              <strong style={{ color: "white" }}>Apple e Xiaomi</strong> — os top lançamentos com os melhores preços,
+              parcelamento em até <span style={{ color: "var(--brand-yellow)", fontWeight: 700 }}>12x</span> e
+              <span style={{ color: "var(--brand-green)", fontWeight: 700 }}> conserto especializado</span> de celulares.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -134,7 +135,7 @@ export default function Home() {
               <div>
                 <p className="font-bold text-white text-lg">Primeira Compra</p>
                 <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>
-                  Use o código <strong style={{ color: "var(--brand-yellow)" }}>ALLCELL10</strong> no checkout
+                  Use o código <strong style={{ color: "var(--brand-yellow)" }}>ALECELL10</strong> no checkout
                 </p>
               </div>
             </div>
@@ -200,7 +201,7 @@ export default function Home() {
             style={{ fontFamily: "Orbitron, sans-serif", color: "white" }}
           >
             POR QUE ESCOLHER A{" "}
-            <span className="text-neon">ALLCELL?</span>
+            <span className="text-neon">ALECELL?</span>
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -263,10 +264,10 @@ export default function Home() {
                 className="text-2xl md:text-3xl font-bold mb-4"
                 style={{ fontFamily: "Orbitron, sans-serif" }}
               >
-                <span className="text-neon">O QUE É A ALLCELL?</span>
+                <span className="text-neon">O QUE É A ALECELL?</span>
               </h2>
               <p className="mb-4" style={{ color: "rgba(255,255,255,0.75)", lineHeight: 1.8 }}>
-                A ALLCELL é uma loja especializada em smartphones de alta qualidade. Trabalhamos com
+                A ALECELL é uma loja especializada em smartphones de alta qualidade. Trabalhamos com
                 as principais marcas do mercado — Apple, Samsung, Xiaomi e Motorola — oferecendo
                 produtos originais com garantia e os melhores preços.
               </p>
@@ -299,8 +300,48 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── Footer ──────────────────────────────────────────────────────────── */}
-      <footer
+      {/* ─── Conserto Banner ─────────────────────────────────────────────────────────────────── */}
+      <section className="py-10">
+        <div className="container">
+          <div
+            className="rounded-2xl p-7 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6"
+            style={{
+              background: "linear-gradient(135deg, rgba(13,0,32,0.95) 0%, rgba(26,0,51,0.9) 100%)",
+              border: "1px solid rgba(0,255,0,0.3)",
+              boxShadow: "0 0 30px rgba(0,255,0,0.05)",
+            }}
+          >
+            <div className="flex items-center gap-5">
+              <div
+                className="flex items-center justify-center w-16 h-16 rounded-2xl shrink-0"
+                style={{ background: "rgba(0,255,0,0.1)", border: "1px solid rgba(0,255,0,0.3)", color: "var(--brand-green)" }}
+              >
+                <Wrench size={32} />
+              </div>
+              <div>
+                <h3
+                  className="text-xl font-black text-white mb-1"
+                  style={{ fontFamily: "Orbitron, sans-serif" }}
+                >
+                  CONSERTO DE CELULARES
+                </h3>
+                <p style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.9rem", lineHeight: 1.6 }}>
+                  Tela quebrada, bateria fraca, não carrega? Consertamos <strong style={{ color: "white" }}>iPhone e Xiaomi</strong> com
+                  garantia de 90 dias e peças de qualidade.
+                </p>
+              </div>
+            </div>
+            <button
+              className="btn-neon px-7 py-3 rounded-xl font-bold whitespace-nowrap shrink-0"
+              onClick={() => navigate("/conserto")}
+            >
+              Ver Serviços
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── Footer ─────────────────────────────────────────────────────────────────────── */}     <footer
         className="py-8 mt-8"
         style={{
           borderTop: "1px solid rgba(0,255,0,0.15)",
@@ -317,10 +358,10 @@ export default function Home() {
               textShadow: "0 0 8px rgba(0,255,0,0.4)",
             }}
           >
-            ALLCELL
+            ALECELL
           </span>
           <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-            © 2025 ALLCELL. Todos os direitos reservados.
+            © 2025 ALECELL. Todos os direitos reservados.
           </p>
         </div>
       </footer>

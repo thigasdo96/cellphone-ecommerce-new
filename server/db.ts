@@ -86,8 +86,6 @@ export async function seedCategoriesIfEmpty() {
   await db.insert(categories).values([
     { name: "Apple", slug: "apple" },
     { name: "Xiaomi", slug: "xiaomi" },
-    { name: "Samsung", slug: "samsung" },
-    { name: "Motorola", slug: "motorola" },
   ]);
 }
 
@@ -150,21 +148,19 @@ export async function seedProductsIfEmpty() {
   const cats = await db.select().from(categories);
   const apple = cats.find((c) => c.slug === "apple");
   const xiaomi = cats.find((c) => c.slug === "xiaomi");
-  const samsung = cats.find((c) => c.slug === "samsung");
-  const motorola = cats.find((c) => c.slug === "motorola");
 
   const items: InsertProduct[] = [
     // Apple
     {
       categoryId: apple!.id,
-      name: "iPhone 15 Pro Max",
-      slug: "iphone-15-pro-max",
+      name: "iPhone 16 Pro Max",
+      slug: "iphone-16-pro-max",
       description:
-        "O iPhone 15 Pro Max apresenta o chip A17 Pro, câmera de 48MP com zoom óptico de 5x, tela Super Retina XDR de 6,7 polegadas e estrutura em titânio.",
-      price: "9999.99",
+        "O iPhone 16 Pro Max apresenta o chip A18 Pro, câmera de 48MP com zoom óptico de 5x, tela Super Retina XDR de 6,9 polegadas e estrutura em titânio. O mais avançado iPhone já criado.",
+      price: "10999.99",
       stock: 15,
       brand: "Apple",
-      model: "iPhone 15 Pro Max",
+      model: "iPhone 16 Pro Max",
       storage: "256GB",
       ram: "8GB",
       color: "Titânio Natural",
@@ -174,51 +170,68 @@ export async function seedProductsIfEmpty() {
     },
     {
       categoryId: apple!.id,
-      name: "iPhone 15",
-      slug: "iphone-15",
+      name: "iPhone 16 Pro",
+      slug: "iphone-16-pro",
       description:
-        "iPhone 15 com chip A16 Bionic, câmera principal de 48MP, Dynamic Island e USB-C.",
-      price: "6999.99",
+        "iPhone 16 Pro com chip A18 Pro, câmera de 48MP, Dynamic Island, USB-C e tela de 6,3 polegadas.",
+      price: "9499.99",
       stock: 20,
       brand: "Apple",
-      model: "iPhone 15",
+      model: "iPhone 16 Pro",
       storage: "128GB",
-      ram: "6GB",
-      color: "Rosa",
+      ram: "8GB",
+      color: "Titânio Preto",
       discount: 5,
       imageUrl:
         "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400&q=80",
     },
     {
       categoryId: apple!.id,
-      name: "iPhone 14",
-      slug: "iphone-14",
+      name: "iPhone 15 Pro Max",
+      slug: "iphone-15-pro-max",
       description:
-        "iPhone 14 com chip A15 Bionic, câmera de 12MP e tela Super Retina XDR de 6,1 polegadas.",
-      price: "5499.99",
+        "iPhone 15 Pro Max com chip A17 Pro, câmera de 48MP com zoom óptico de 5x e estrutura em titânio.",
+      price: "8999.99",
       stock: 25,
       brand: "Apple",
-      model: "iPhone 14",
-      storage: "128GB",
-      ram: "6GB",
-      color: "Preto",
+      model: "iPhone 15 Pro Max",
+      storage: "256GB",
+      ram: "8GB",
+      color: "Titânio Azul",
       discount: 0,
       imageUrl:
         "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=400&q=80",
     },
     {
       categoryId: apple!.id,
-      name: "iPhone 13",
-      slug: "iphone-13",
-      description: "iPhone 13 com chip A15 Bionic, sistema de câmera dupla e bateria de longa duração.",
-      price: "4299.99",
+      name: "iPhone 15",
+      slug: "iphone-15",
+      description: "iPhone 15 com chip A16 Bionic, câmera de 48MP, Dynamic Island e USB-C. Disponível em várias cores.",
+      price: "6499.99",
       stock: 30,
       brand: "Apple",
-      model: "iPhone 13",
+      model: "iPhone 15",
       storage: "128GB",
-      ram: "4GB",
-      color: "Azul",
+      ram: "6GB",
+      color: "Rosa",
       discount: 0,
+      imageUrl:
+        "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=400&q=80",
+    },
+    {
+      categoryId: apple!.id,
+      name: "iPhone 14",
+      slug: "iphone-14",
+      description:
+        "iPhone 14 com chip A15 Bionic, câmera de 12MP e tela Super Retina XDR de 6,1 polegadas. Ótimo custo-benefício.",
+      price: "4999.99",
+      stock: 35,
+      brand: "Apple",
+      model: "iPhone 14",
+      storage: "128GB",
+      ram: "6GB",
+      color: "Preto",
+      discount: 15,
       imageUrl:
         "https://images.unsplash.com/photo-1632661674596-df8be070a5c5?w=400&q=80",
     },
@@ -228,7 +241,7 @@ export async function seedProductsIfEmpty() {
       name: "Xiaomi 14 Ultra",
       slug: "xiaomi-14-ultra",
       description:
-        "Xiaomi 14 Ultra com câmera Leica, Snapdragon 8 Gen 3 e tela AMOLED de 6,73 polegadas.",
+        "Xiaomi 14 Ultra com câmera Leica quad, Snapdragon 8 Gen 3, tela AMOLED de 6,73 polegadas e carregamento de 90W.",
       price: "7499.99",
       stock: 10,
       brand: "Xiaomi",
@@ -242,16 +255,33 @@ export async function seedProductsIfEmpty() {
     },
     {
       categoryId: xiaomi!.id,
-      name: "Xiaomi Redmi Note 13 Pro",
-      slug: "xiaomi-redmi-note-13-pro",
+      name: "Xiaomi 14",
+      slug: "xiaomi-14",
       description:
-        "Redmi Note 13 Pro com câmera de 200MP, Snapdragon 7s Gen 2 e carregamento de 67W.",
-      price: "2199.99",
+        "Xiaomi 14 com Snapdragon 8 Gen 3, câmera Leica de 50MP e tela AMOLED de 6,36 polegadas.",
+      price: "5299.99",
+      stock: 18,
+      brand: "Xiaomi",
+      model: "14",
+      storage: "256GB",
+      ram: "12GB",
+      color: "Preto",
+      discount: 0,
+      imageUrl:
+        "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
+    },
+    {
+      categoryId: xiaomi!.id,
+      name: "Xiaomi Redmi Note 13 Pro+",
+      slug: "xiaomi-redmi-note-13-pro-plus",
+      description:
+        "Redmi Note 13 Pro+ com câmera de 200MP, Dimensity 7200-Ultra e carregamento turbo de 120W.",
+      price: "2799.99",
       stock: 40,
       brand: "Xiaomi",
-      model: "Redmi Note 13 Pro",
+      model: "Redmi Note 13 Pro+",
       storage: "256GB",
-      ram: "8GB",
+      ram: "12GB",
       color: "Roxo",
       discount: 5,
       imageUrl:
@@ -262,9 +292,9 @@ export async function seedProductsIfEmpty() {
       name: "Xiaomi POCO X6 Pro",
       slug: "xiaomi-poco-x6-pro",
       description:
-        "POCO X6 Pro com Dimensity 8300-Ultra, tela AMOLED 120Hz e câmera de 64MP.",
-      price: "2799.99",
-      stock: 18,
+        "POCO X6 Pro com Dimensity 8300-Ultra, tela AMOLED 120Hz, câmera de 64MP e bateria de 5000mAh.",
+      price: "2399.99",
+      stock: 22,
       brand: "Xiaomi",
       model: "POCO X6 Pro",
       storage: "256GB",
@@ -274,75 +304,22 @@ export async function seedProductsIfEmpty() {
       imageUrl:
         "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
     },
-    // Samsung
     {
-      categoryId: samsung!.id,
-      name: "Samsung Galaxy S24 Ultra",
-      slug: "samsung-galaxy-s24-ultra",
+      categoryId: xiaomi!.id,
+      name: "Xiaomi Redmi 13C",
+      slug: "xiaomi-redmi-13c",
       description:
-        "Galaxy S24 Ultra com S Pen integrada, câmera de 200MP, Snapdragon 8 Gen 3 e tela de 6,8 polegadas.",
-      price: "8999.99",
-      stock: 12,
-      brand: "Samsung",
-      model: "Galaxy S24 Ultra",
-      storage: "256GB",
-      ram: "12GB",
-      color: "Titânio Preto",
-      discount: 10,
-      imageUrl:
-        "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&q=80",
-    },
-    {
-      categoryId: samsung!.id,
-      name: "Samsung Galaxy A55",
-      slug: "samsung-galaxy-a55",
-      description:
-        "Galaxy A55 com Exynos 1480, câmera tripla de 50MP e tela Super AMOLED de 6,6 polegadas.",
-      price: "2599.99",
-      stock: 35,
-      brand: "Samsung",
-      model: "Galaxy A55",
+        "Redmi 13C com MediaTek Helio G85, câmera de 50MP e bateria de 5000mAh. Excelente entrada de linha.",
+      price: "899.99",
+      stock: 60,
+      brand: "Xiaomi",
+      model: "Redmi 13C",
       storage: "128GB",
-      ram: "8GB",
-      color: "Azul Marinho",
+      ram: "4GB",
+      color: "Azul",
       discount: 0,
       imageUrl:
-        "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=400&q=80",
-    },
-    // Motorola
-    {
-      categoryId: motorola!.id,
-      name: "Motorola Edge 50 Pro",
-      slug: "motorola-edge-50-pro",
-      description:
-        "Edge 50 Pro com Snapdragon 7 Gen 3, câmera de 50MP com OIS e carregamento de 125W.",
-      price: "3299.99",
-      stock: 22,
-      brand: "Motorola",
-      model: "Edge 50 Pro",
-      storage: "256GB",
-      ram: "12GB",
-      color: "Preto",
-      discount: 5,
-      imageUrl:
-        "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80",
-    },
-    {
-      categoryId: motorola!.id,
-      name: "Motorola Moto G84",
-      slug: "motorola-moto-g84",
-      description:
-        "Moto G84 com Snapdragon 695, tela pOLED de 6,5 polegadas e câmera de 50MP.",
-      price: "1599.99",
-      stock: 50,
-      brand: "Motorola",
-      model: "Moto G84",
-      storage: "256GB",
-      ram: "12GB",
-      color: "Marshmallow Blue",
-      discount: 0,
-      imageUrl:
-        "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&q=80",
+        "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&q=80",
     },
   ];
 

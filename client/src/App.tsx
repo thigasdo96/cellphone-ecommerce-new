@@ -12,6 +12,7 @@ import Carrinho from "./pages/Carrinho";
 import Parcelamento from "./pages/Parcelamento";
 import Mapa from "./pages/Mapa";
 import Pedidos from "./pages/Pedidos";
+import Conserto from "./pages/Conserto";
 
 function Router() {
   return (
@@ -26,6 +27,7 @@ function Router() {
           <Route path="/parcelamento" component={Parcelamento} />
           <Route path="/mapa" component={Mapa} />
           <Route path="/pedidos" component={Pedidos} />
+          <Route path="/conserto" component={Conserto} />
           <Route path="/404" component={NotFound} />
           <Route component={NotFound} />
         </Switch>

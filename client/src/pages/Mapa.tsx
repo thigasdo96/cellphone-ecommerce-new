@@ -44,7 +44,7 @@ export default function Mapa() {
                   const marker = new google.maps.Marker({
                     position: storeLocation,
                     map,
-                    title: "ALLCELL - Loja de Celulares",
+                    title: "ALECELL - Loja de Celulares",
                     icon: {
                       path: google.maps.SymbolPath.CIRCLE,
                       scale: 12,
@@ -59,7 +59,7 @@ export default function Mapa() {
                   const infoWindow = new google.maps.InfoWindow({
                     content: `
                       <div style="background:#1a0033;color:#fff;padding:12px;border-radius:8px;border:1px solid rgba(0,255,0,0.3);font-family:Inter,sans-serif;min-width:180px">
-                        <p style="font-weight:700;color:#00ff00;margin:0 0 4px">ALLCELL</p>
+                        <p style="font-weight:700;color:#00ff00;margin:0 0 4px">ALECELL</p>
                         <p style="font-size:12px;color:rgba(255,255,255,0.7);margin:0">Av. Paulista, 1000 - São Paulo</p>
                         <p style="font-size:12px;color:rgba(255,255,255,0.5);margin:4px 0 0">(11) 9999-9999</p>
                       </div>
@@ -93,7 +93,7 @@ export default function Mapa() {
               {
                 icon: <Mail size={20} />,
                 title: "E-mail",
-                content: "contato@allcell.com.br\nsuporte@allcell.com.br",
+                content: "contato@alecell.com.br\nsuporte@alecell.com.br",
               },
               {
                 icon: <Clock size={20} />,
