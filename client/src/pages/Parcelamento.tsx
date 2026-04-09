@@ -13,6 +13,7 @@ export default function Parcelamento() {
   const [paymentMethod, setPaymentMethod] = useState("credit_card");
   const [confirmed, setConfirmed] = useState(false);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const [enderecoEntrega, setEnderecoEntrega] = useState("");
   const utils = trpc.useUtils();
 
   const cartQuery = trpc.cart.get.useQuery(undefined, { enabled: isAuthenticated });
@@ -336,12 +337,34 @@ export default function Parcelamento() {
                 )}
               </div>
 
+              <div className="mb-4">
+                <label
+                  className="block text-xs font-bold mb-2 uppercase tracking-wider"
+                  style={{ color: "var(--brand-green)" }}
+                >
+                  Endereço de entrega
+                </label>
+                <textarea
+                  value={enderecoEntrega}
+                  onChange={(e) => setEnderecoEntrega(e.target.value)}
+                  rows={3}
+                  placeholder="Rua, número, bairro, cidade, CEP..."
+                  className="w-full rounded-xl px-3 py-2 text-sm outline-none resize-none"
+                  style={{
+                    background: "rgba(255,255,255,0.05)",
+                    border: "1px solid rgba(0,255,0,0.2)",
+                    color: "white",
+                  }}
+                />
+              </div>
+
               <button
                 className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold btn-yellow"
                 onClick={() =>
                   createOrder.mutate({
                     installments: paymentMethod === "credit_card" ? selectedInstallments : 1,
                     paymentMethod,
+                    deliveryAddress: enderecoEntrega.trim(),
                   })
                 }
                 disabled={createOrder.isPending}

@@ -1,4 +1,4 @@
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, and, asc, count, like } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -89,28 +89,84 @@ export async function seedCategoriesIfEmpty() {
   ]);
 }
 
+const ITENS_POR_PAGINA_MAX = 12;
+
+export type ListagemProdutos = {
+  produtos: Product[];
+  total: number;
+  pagina: number;
+  tamanhoPagina: number;
+  totalPaginas: number;
+};
+
 // ─── Products ─────────────────────────────────────────────────────────────────
-export async function getProducts(categorySlug?: string) {
+export async function getProducts(opcoes?: {
+  categoriaSlug?: string;
+  pagina?: number;
+  tamanhoPagina?: number;
+  ordenarPreco?: "recentes" | "menor" | "maior";
+  termoBusca?: string;
+}): Promise<ListagemProdutos> {
   const db = await getDb();
-  if (!db) return [];
-  if (categorySlug) {
+  if (!db) {
+    return { produtos: [], total: 0, pagina: 1, tamanhoPagina: ITENS_POR_PAGINA_MAX, totalPaginas: 0 };
+  }
+
+  const pagina = Math.max(1, opcoes?.pagina ?? 1);
+  const tamanhoPagina = Math.min(
+    ITENS_POR_PAGINA_MAX,
+    Math.max(1, opcoes?.tamanhoPagina ?? ITENS_POR_PAGINA_MAX)
+  );
+  const ordenar = opcoes?.ordenarPreco ?? "recentes";
+
+  let idCategoria: number | undefined;
+  if (opcoes?.categoriaSlug) {
     const cat = await db
       .select()
       .from(categories)
-      .where(eq(categories.slug, categorySlug))
+      .where(eq(categories.slug, opcoes.categoriaSlug))
       .limit(1);
-    if (!cat[0]) return [];
-    return db
-      .select()
-      .from(products)
-      .where(and(eq(products.categoryId, cat[0].id), eq(products.isActive, true)))
-      .orderBy(desc(products.createdAt));
+    if (!cat[0]) {
+      return { produtos: [], total: 0, pagina, tamanhoPagina, totalPaginas: 0 };
+    }
+    idCategoria = cat[0].id;
   }
-  return db
+
+  let onde =
+    idCategoria !== undefined
+      ? and(eq(products.isActive, true), eq(products.categoryId, idCategoria))
+      : eq(products.isActive, true);
+
+  const busca = opcoes?.termoBusca?.trim();
+  if (busca) {
+    onde = and(onde, like(products.name, `%${busca}%`));
+  }
+  const [{ total }] = await db.select({ total: count() }).from(products).where(onde);
+  const totalPaginas = total === 0 ? 0 : Math.ceil(total / tamanhoPagina);
+  const offset = (pagina - 1) * tamanhoPagina;
+
+  const ordem =
+    ordenar === "menor"
+      ? [asc(products.price)]
+      : ordenar === "maior"
+        ? [desc(products.price)]
+        : [desc(products.createdAt)];
+
+  const produtos = await db
     .select()
     .from(products)
-    .where(eq(products.isActive, true))
-    .orderBy(desc(products.createdAt));
+    .where(onde)
+    .orderBy(...ordem)
+    .limit(tamanhoPagina)
+    .offset(offset);
+
+  return {
+    produtos,
+    total,
+    pagina,
+    tamanhoPagina,
+    totalPaginas,
+  };
 }
 
 export async function getProductBySlug(slug: string) {
@@ -378,38 +434,99 @@ export async function getCartWithItems(userId: number) {
   return { cart, items };
 }
 
+const QTD_MAX_CARRINHO = 100;
+
+export async function itemCarrinhoDoUsuario(cartItemId: number, userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+  const linha = await db
+    .select({ id: cartItems.id })
+    .from(cartItems)
+    .innerJoin(carts, eq(cartItems.cartId, carts.id))
+    .where(and(eq(cartItems.id, cartItemId), eq(carts.userId, userId)))
+    .limit(1);
+  return linha.length > 0;
+}
+
 export async function addToCart(userId: number, productId: number, quantity = 1) {
   const db = await getDb();
-  if (!db) throw new Error("DB not available");
+  if (!db) throw new Error("Banco de dados indisponível");
+  if (quantity < 1 || quantity > QTD_MAX_CARRINHO) {
+    throw new Error(`Informe uma quantidade entre 1 e ${QTD_MAX_CARRINHO}`);
+  }
+
+  const produto = await getProductById(productId);
+  if (!produto || !produto.isActive) {
+    throw new Error("Produto não encontrado ou indisponível");
+  }
+
   const cart = await getOrCreateCart(userId);
   const existing = await db
     .select()
     .from(cartItems)
     .where(and(eq(cartItems.cartId, cart.id), eq(cartItems.productId, productId)))
     .limit(1);
+
+  const qtdAtual = existing[0]?.quantity ?? 0;
+  const novaQtd = qtdAtual + quantity;
+  if (novaQtd > QTD_MAX_CARRINHO) {
+    throw new Error(`Quantidade máxima por item no carrinho: ${QTD_MAX_CARRINHO}`);
+  }
+  if (produto.stock < novaQtd) {
+    throw new Error("Quantidade acima do estoque disponível");
+  }
+
   if (existing[0]) {
     await db
       .update(cartItems)
-      .set({ quantity: existing[0].quantity + quantity })
+      .set({ quantity: novaQtd })
       .where(eq(cartItems.id, existing[0].id));
   } else {
     await db.insert(cartItems).values({ cartId: cart.id, productId, quantity });
   }
 }
 
-export async function updateCartItemQuantity(cartItemId: number, quantity: number) {
+export async function updateCartItemQuantity(
+  cartItemId: number,
+  quantity: number,
+  userId: number
+) {
   const db = await getDb();
-  if (!db) throw new Error("DB not available");
+  if (!db) throw new Error("Banco de dados indisponível");
+  const ok = await itemCarrinhoDoUsuario(cartItemId, userId);
+  if (!ok) throw new Error("Item do carrinho inválido");
+
   if (quantity <= 0) {
     await db.delete(cartItems).where(eq(cartItems.id, cartItemId));
-  } else {
-    await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, cartItemId));
+    return;
   }
+  if (quantity > QTD_MAX_CARRINHO) {
+    throw new Error(`Quantidade máxima por item no carrinho: ${QTD_MAX_CARRINHO}`);
+  }
+
+  const linha = await db
+    .select({
+      productId: cartItems.productId,
+    })
+    .from(cartItems)
+    .where(eq(cartItems.id, cartItemId))
+    .limit(1);
+  const produto = linha[0] ? await getProductById(linha[0].productId) : undefined;
+  if (!produto || !produto.isActive) {
+    throw new Error("Produto não encontrado ou indisponível");
+  }
+  if (produto.stock < quantity) {
+    throw new Error("Quantidade acima do estoque disponível");
+  }
+
+  await db.update(cartItems).set({ quantity }).where(eq(cartItems.id, cartItemId));
 }
 
-export async function removeFromCart(cartItemId: number) {
+export async function removeFromCart(cartItemId: number, userId: number) {
   const db = await getDb();
-  if (!db) throw new Error("DB not available");
+  if (!db) throw new Error("Banco de dados indisponível");
+  const ok = await itemCarrinhoDoUsuario(cartItemId, userId);
+  if (!ok) throw new Error("Item do carrinho inválido");
   await db.delete(cartItems).where(eq(cartItems.id, cartItemId));
 }
 
@@ -429,10 +546,11 @@ export async function createOrder(data: {
   paymentMethod: string;
   customerName?: string;
   customerEmail?: string;
+  deliveryAddress?: string;
   items: { productId: number; quantity: number; unitPrice: string }[];
 }) {
   const db = await getDb();
-  if (!db) throw new Error("DB not available");
+  if (!db) throw new Error("Banco de dados indisponível");
   await db.insert(orders).values({
     userId: data.userId,
     totalAmount: data.totalAmount,
@@ -441,6 +559,7 @@ export async function createOrder(data: {
     paymentMethod: data.paymentMethod,
     customerName: data.customerName,
     customerEmail: data.customerEmail,
+    deliveryAddress: data.deliveryAddress,
     status: "pending",
   });
   const order = await db

@@ -27,6 +27,21 @@ import {
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
 import { nanoid } from "nanoid";
+import { calcularParcelamentoPreco } from "./parcelamento";
+
+function tratarErroNegocio(erro: unknown): never {
+  const mensagem =
+    erro instanceof Error ? erro.message : "Não foi possível concluir a operação";
+  throw new TRPCError({ code: "BAD_REQUEST", message: mensagem });
+}
+
+function tratarErroBanco(erro: unknown): never {
+  console.error("[DB]", erro);
+  throw new TRPCError({
+    code: "INTERNAL_SERVER_ERROR",
+    message: "Erro ao acessar o banco de dados. Tente novamente.",
+  });
+}
 
 // ─── Products Router ──────────────────────────────────────────────────────────
 const productsRouter = router({
@@ -41,9 +56,29 @@ const productsRouter = router({
   }),
 
   list: publicProcedure
-    .input(z.object({ category: z.string().optional() }).optional())
+    .input(
+      z
+        .object({
+          category: z.string().optional(),
+          pagina: z.number().min(1).default(1),
+          tamanhoPagina: z.number().min(1).max(12).default(12),
+          ordenarPreco: z.enum(["recentes", "menor", "maior"]).default("recentes"),
+          busca: z.string().optional(),
+        })
+        .optional()
+    )
     .query(async ({ input }) => {
-      return getProducts(input?.category);
+      try {
+        return await getProducts({
+          categoriaSlug: input?.category,
+          pagina: input?.pagina,
+          tamanhoPagina: input?.tamanhoPagina,
+          ordenarPreco: input?.ordenarPreco,
+          termoBusca: input?.busca,
+        });
+      } catch (e) {
+        tratarErroBanco(e);
+      }
     }),
 
   detail: publicProcedure
@@ -132,24 +167,46 @@ const cartRouter = router({
   }),
 
   add: protectedProcedure
-    .input(z.object({ productId: z.number(), quantity: z.number().min(1).default(1) }))
+    .input(
+      z.object({
+        productId: z.number(),
+        quantity: z.number().min(1).max(100).default(1),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
-      await addToCart(ctx.user.id, input.productId, input.quantity);
-      return { success: true };
+      try {
+        await addToCart(ctx.user.id, input.productId, input.quantity);
+        return { success: true };
+      } catch (e) {
+        tratarErroNegocio(e);
+      }
     }),
 
   updateQuantity: protectedProcedure
-    .input(z.object({ cartItemId: z.number(), quantity: z.number() }))
+    .input(
+      z.object({
+        cartItemId: z.number(),
+        quantity: z.number().min(0).max(100),
+      })
+    )
     .mutation(async ({ ctx, input }) => {
-      await updateCartItemQuantity(input.cartItemId, input.quantity);
-      return { success: true };
+      try {
+        await updateCartItemQuantity(input.cartItemId, input.quantity, ctx.user.id);
+        return { success: true };
+      } catch (e) {
+        tratarErroNegocio(e);
+      }
     }),
 
   remove: protectedProcedure
     .input(z.object({ cartItemId: z.number() }))
     .mutation(async ({ ctx, input }) => {
-      await removeFromCart(input.cartItemId);
-      return { success: true };
+      try {
+        await removeFromCart(input.cartItemId, ctx.user.id);
+        return { success: true };
+      } catch (e) {
+        tratarErroNegocio(e);
+      }
     }),
 
   clear: protectedProcedure.mutation(async ({ ctx }) => {
@@ -165,54 +222,63 @@ const ordersRouter = router({
       z.object({
         installments: z.number().min(1).max(12),
         paymentMethod: z.string().default("credit_card"),
+        deliveryAddress: z
+          .string()
+          .trim()
+          .min(10, "Informe o endereço completo para entrega (mínimo 10 caracteres)"),
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const { items } = await getCartWithItems(ctx.user.id);
-      if (!items.length)
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Carrinho vazio" });
+      try {
+        const { items } = await getCartWithItems(ctx.user.id);
+        if (!items.length) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Carrinho vazio" });
+        }
 
-      const total = items.reduce(
-        (acc, item) => acc + parseFloat(item.product.price) * item.quantity,
-        0
-      );
+        const total = items.reduce(
+          (acc, item) => acc + parseFloat(item.product.price) * item.quantity,
+          0
+        );
 
-      // Juros: 0% à vista, 1.99% ao mês parcelado
-      const interestRate = input.installments === 1 ? 0 : 0.0199;
-      const totalWithInterest =
-        input.installments === 1
-          ? total
-          : total * Math.pow(1 + interestRate, input.installments);
-      const installmentValue = totalWithInterest / input.installments;
+        const parcelas =
+          input.paymentMethod === "credit_card" ? input.installments : 1;
+        const { totalComJuros, valorParcela } = calcularParcelamentoPreco(total, parcelas);
 
-      const order = await createOrder({
-        userId: ctx.user.id,
-        totalAmount: totalWithInterest.toFixed(2),
-        installments: input.installments,
-        installmentValue: installmentValue.toFixed(2),
-        paymentMethod: input.paymentMethod,
-        customerName: ctx.user.name ?? undefined,
-        customerEmail: ctx.user.email ?? undefined,
-        items: items.map((item) => ({
-          productId: item.productId,
-          quantity: item.quantity,
-          unitPrice: item.product.price,
-        })),
-      });
+        const order = await createOrder({
+          userId: ctx.user.id,
+          totalAmount: totalComJuros.toFixed(2),
+          installments: parcelas,
+          installmentValue: valorParcela.toFixed(2),
+          paymentMethod: input.paymentMethod,
+          customerName: ctx.user.name ?? undefined,
+          customerEmail: ctx.user.email ?? undefined,
+          deliveryAddress: input.deliveryAddress,
+          items: items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            unitPrice: item.product.price,
+          })),
+        });
 
-      // Clear cart after order
-      await clearCart(ctx.user.id);
+        await clearCart(ctx.user.id);
 
-      // Notify owner
-      const itemList = items
-        .map((i) => `• ${i.product.name} x${i.quantity} — R$ ${i.product.price}`)
-        .join("\n");
-      await notifyOwner({
-        title: `🛒 Novo Pedido #${order?.id}`,
-        content: `Cliente: ${ctx.user.name ?? ctx.user.email}\nTotal: R$ ${totalWithInterest.toFixed(2)} em ${input.installments}x de R$ ${installmentValue.toFixed(2)}\n\nItens:\n${itemList}`,
-      });
+        const itemList = items
+          .map((i) => `• ${i.product.name} x${i.quantity} — R$ ${i.product.price}`)
+          .join("\n");
+        try {
+          await notifyOwner({
+            title: `🛒 Novo Pedido #${order?.id}`,
+            content: `Cliente: ${ctx.user.name ?? ctx.user.email}\nEntrega: ${input.deliveryAddress}\nTotal: R$ ${totalComJuros.toFixed(2)} em ${parcelas}x de R$ ${valorParcela.toFixed(2)}\n\nItens:\n${itemList}`,
+          });
+        } catch (e) {
+          console.warn("[Pedido] Notificação ao dono não enviada:", e);
+        }
 
-      return { success: true, orderId: order?.id };
+        return { success: true, orderId: order?.id };
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        tratarErroBanco(e);
+      }
     }),
 
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -233,26 +299,32 @@ const ordersRouter = router({
 // ─── Installments Calculator ──────────────────────────────────────────────────
 const installmentsRouter = router({
   calculate: publicProcedure
-    .input(z.object({ total: z.number() }))
+    .input(z.object({ total: z.number().min(0) }))
     .query(({ input }) => {
-      const options = [];
+      const opcoes: {
+        installments: number;
+        installmentValue: number;
+        totalAmount: number;
+        hasInterest: boolean;
+        label: string;
+      }[] = [];
       for (let n = 1; n <= 12; n++) {
-        const rate = n === 1 ? 0 : 0.0199;
-        const totalWithInterest =
-          n === 1 ? input.total : input.total * Math.pow(1 + rate, n);
-        const installmentValue = totalWithInterest / n;
-        options.push({
+        const { totalComJuros, valorParcela, temJuros } = calcularParcelamentoPreco(
+          input.total,
+          n
+        );
+        opcoes.push({
           installments: n,
-          installmentValue: parseFloat(installmentValue.toFixed(2)),
-          totalAmount: parseFloat(totalWithInterest.toFixed(2)),
-          hasInterest: n > 1,
+          installmentValue: parseFloat(valorParcela.toFixed(2)),
+          totalAmount: parseFloat(totalComJuros.toFixed(2)),
+          hasInterest: temJuros,
           label:
             n === 1
-              ? `À vista — R$ ${totalWithInterest.toFixed(2)}`
-              : `${n}x de R$ ${installmentValue.toFixed(2)} (total R$ ${totalWithInterest.toFixed(2)})`,
+              ? `À vista — R$ ${totalComJuros.toFixed(2)}`
+              : `${n}x de R$ ${valorParcela.toFixed(2)} (total R$ ${totalComJuros.toFixed(2)})`,
         });
       }
-      return options;
+      return opcoes;
     }),
 });
 

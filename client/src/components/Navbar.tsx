@@ -213,7 +213,7 @@ export default function Navbar() {
                         Entrar / Cadastrar
                       </a>
                       <p className="text-xs text-center mt-3" style={{ color: "rgba(255,255,255,0.35)" }}>
-                        Acesso seguro via Manus
+                        Login seguro (OAuth)
                       </p>
                     </div>
                   )}

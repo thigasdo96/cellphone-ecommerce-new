@@ -8,27 +8,33 @@ vi.mock("./db", () => ({
     { id: 1, name: "Apple", slug: "apple", createdAt: new Date() },
     { id: 2, name: "Xiaomi", slug: "xiaomi", createdAt: new Date() },
   ]),
-  getProducts: vi.fn().mockResolvedValue([
-    {
-      id: 1,
-      categoryId: 1,
-      name: "iPhone 15 Pro Max",
-      slug: "iphone-15-pro-max",
-      description: "Flagship Apple",
-      price: "9999.99",
-      stock: 10,
-      imageUrl: null,
-      brand: "Apple",
-      model: "iPhone 15 Pro Max",
-      storage: "256GB",
-      ram: "8GB",
-      color: "Titânio",
-      isActive: true,
-      discount: 10,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-  ]),
+  getProducts: vi.fn().mockResolvedValue({
+    produtos: [
+      {
+        id: 1,
+        categoryId: 1,
+        name: "iPhone 15 Pro Max",
+        slug: "iphone-15-pro-max",
+        description: "Flagship Apple",
+        price: "9999.99",
+        stock: 10,
+        imageUrl: null,
+        brand: "Apple",
+        model: "iPhone 15 Pro Max",
+        storage: "256GB",
+        ram: "8GB",
+        color: "Titânio",
+        isActive: true,
+        discount: 10,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    ],
+    total: 1,
+    pagina: 1,
+    tamanhoPagina: 12,
+    totalPaginas: 1,
+  }),
   getProductBySlug: vi.fn().mockImplementation(async (slug: string) => {
     if (slug === "iphone-15-pro-max") {
       return {
@@ -61,6 +67,7 @@ vi.mock("./db", () => ({
   createProduct: vi.fn().mockResolvedValue(undefined),
   updateProductImage: vi.fn().mockResolvedValue(undefined),
   getCartWithItems: vi.fn().mockResolvedValue({ cart: { id: 1, userId: 1 }, items: [] }),
+  itemCarrinhoDoUsuario: vi.fn().mockResolvedValue(true),
   addToCart: vi.fn().mockResolvedValue(undefined),
   updateCartItemQuantity: vi.fn().mockResolvedValue(undefined),
   removeFromCart: vi.fn().mockResolvedValue(undefined),
@@ -93,7 +100,7 @@ function createUserCtx(): TrpcContext {
       openId: "test-user",
       email: "test@example.com",
       name: "Test User",
-      loginMethod: "manus",
+      loginMethod: "oauth",
       role: "user",
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -117,8 +124,8 @@ describe("products.list", () => {
   it("returns products list", async () => {
     const caller = appRouter.createCaller(createPublicCtx());
     const result = await caller.products.list({});
-    expect(result).toHaveLength(1);
-    expect(result[0]?.name).toBe("iPhone 15 Pro Max");
+    expect(result.produtos).toHaveLength(1);
+    expect(result.produtos[0]?.name).toBe("iPhone 15 Pro Max");
   });
 });
 

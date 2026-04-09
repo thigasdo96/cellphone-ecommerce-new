@@ -1,8 +1,5 @@
 /**
- * Quick example (matches curl usage):
- *   await callDataApi("Youtube/search", {
- *     query: { gl: "US", hl: "en", q: "manus" },
- *   })
+ * Chamadas genéricas à API de dados (ex.: buscas), quando configurada no Forge.
  */
 import { ENV } from "./env";
 

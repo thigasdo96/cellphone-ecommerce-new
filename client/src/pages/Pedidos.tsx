@@ -108,6 +108,11 @@ export default function Pedidos() {
                       {status.label}
                     </div>
                   </div>
+                  {order.deliveryAddress ? (
+                    <p className="text-xs mb-3 leading-relaxed" style={{ color: "rgba(255,255,255,0.45)" }}>
+                      📍 {order.deliveryAddress}
+                    </p>
+                  ) : null}
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs" style={{ color: "rgba(255,255,255,0.4)" }}>

@@ -1,5 +1,4 @@
-// Preconfigured storage helpers for Manus WebDev templates
-// Uses the Biz-provided storage proxy (Authorization: Bearer <token>)
+// Upload de arquivos via API de storage (Forge) — credenciais em variáveis de ambiente
 
 import { ENV } from './_core/env';
 

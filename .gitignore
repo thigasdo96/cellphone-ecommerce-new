@@ -108,3 +108,14 @@ temp/
 
 # Webdev artifacts (checkpoint zips, migrations, etc.)
 .webdev/
+
+# Logs locais de desenvolvimento
+.manus-logs/
+.manus/
+
+# .NET / Visual Studio (caso misture projetos)
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json

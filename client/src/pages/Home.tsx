@@ -13,7 +13,7 @@ export default function Home() {
     seedMutation.mutate();
   }, []);
 
-  const featured = productsQuery.data?.slice(0, 4) ?? [];
+  const featured = productsQuery.data?.produtos.slice(0, 4) ?? [];
 
   return (
     <div className="min-h-screen">
