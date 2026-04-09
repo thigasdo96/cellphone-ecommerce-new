@@ -17,6 +17,15 @@ Projeto de e-commerce focado em celulares **Apple** e **Xiaomi**, com área de c
 - Carrinho com limite de quantidade por item, checagem de estoque e validação de produto ativo
 - Checkout com **endereço de entrega obrigatório** e parcelamento no **sistema Price** (1,99% a.m. quando parcelado)
 - Pedidos, avaliações de produtos (usuário logado), notificação ao dono da loja (quando a API Forge estiver configurada)
+- **Painel administrador** (`/admin`): dashboard com totais, últimos pedidos e estoque baixo; CRUD de produtos; lista de pedidos com alteração de status; gestão de usuários (promover/remover admin). Acesso apenas para `role = admin` no tRPC (`adminProcedure`).
+
+### Como virar administrador
+
+1. **Variável `OWNER_OPEN_ID`** — no primeiro login, se o `openId` do OAuth for igual a `OWNER_OPEN_ID` no `.env`, o usuário recebe `admin` automaticamente (`server/db.ts`).
+2. **Outro admin** — na página **Admin → Usuários**, um admin pode promover um usuário.
+3. **SQL manual** — veja `drizzle/seed_promover_admin.sql` para `UPDATE users SET role = 'admin' WHERE email = '...'`.
+
+Papéis no banco: `user` (cliente) e `admin` (equivalente a Cliente/Admin do roteiro MVC).
 
 ## Requisitos
 
@@ -53,6 +62,7 @@ A aplicação sobe em `http://localhost:3000` (ou próxima porta livre).
 - `DATABASE_URL` — conexão MySQL (`mysql://user:pass@host:3306/db`)
 - `JWT_SECRET` ou equivalente usado em `server/_core/env.ts` para assinatura do cookie
 - `VITE_OAUTH_PORTAL_URL`, `VITE_APP_ID` — login OAuth no front
+- `OWNER_OPEN_ID` — opcional; openId OAuth que será sempre tratado como administrador
 - `ALLOW_CORS=1` — opcional, se o front e a API estiverem em origens diferentes
 
 ## Licença

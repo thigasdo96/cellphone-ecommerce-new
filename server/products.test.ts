@@ -64,7 +64,7 @@ vi.mock("./db", () => ({
   addReview: vi.fn().mockResolvedValue(undefined),
   seedCategoriesIfEmpty: vi.fn().mockResolvedValue(undefined),
   seedProductsIfEmpty: vi.fn().mockResolvedValue(undefined),
-  createProduct: vi.fn().mockResolvedValue(undefined),
+  createProduct: vi.fn().mockResolvedValue(999),
   updateProductImage: vi.fn().mockResolvedValue(undefined),
   getCartWithItems: vi.fn().mockResolvedValue({ cart: { id: 1, userId: 1 }, items: [] }),
   itemCarrinhoDoUsuario: vi.fn().mockResolvedValue(true),

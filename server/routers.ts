@@ -2,7 +2,7 @@ import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { TRPCError } from "@trpc/server";
 import {
   getCategories,
@@ -23,6 +23,18 @@ import {
   seedProductsIfEmpty,
   createProduct,
   updateProductImage,
+  adminContarProdutos,
+  adminContarPedidos,
+  adminContarUsuarios,
+  adminUltimosPedidos,
+  adminProdutosEstoqueBaixo,
+  adminListarTodosProdutos,
+  atualizarProduto,
+  excluirOuDesativarProduto,
+  adminListarTodosPedidos,
+  atualizarStatusPedido,
+  adminListarUsuarios,
+  definirPapelUsuario,
 } from "./db";
 import { notifyOwner } from "./_core/notification";
 import { storagePut } from "./storage";
@@ -42,6 +54,29 @@ function tratarErroBanco(erro: unknown): never {
     message: "Erro ao acessar o banco de dados. Tente novamente.",
   });
 }
+
+const statusPedidoEnum = z.enum(["pending", "confirmed", "shipped", "delivered", "cancelled"]);
+
+/** Campos comuns para criar/atualizar produto no painel admin */
+const schemaProdutoAdmin = z.object({
+  categoryId: z.number(),
+  name: z.string().min(1, "Informe o nome do produto"),
+  slug: z.string().min(1, "Informe o slug (URL)"),
+  description: z.string().optional(),
+  price: z.string().refine(
+    (s) => !Number.isNaN(parseFloat(s)) && parseFloat(s) > 0,
+    "O preço deve ser maior que zero"
+  ),
+  stock: z.number().int().min(0, "Estoque não pode ser negativo"),
+  brand: z.string().optional(),
+  model: z.string().optional(),
+  storage: z.string().optional(),
+  ram: z.string().optional(),
+  color: z.string().optional(),
+  discount: z.number().min(0).max(100).default(0),
+  imageUrl: z.string().optional(),
+  isActive: z.boolean().optional(),
+});
 
 // ─── Products Router ──────────────────────────────────────────────────────────
 const productsRouter = router({
@@ -113,51 +148,6 @@ const productsRouter = router({
       return { success: true };
     }),
 
-  // Admin: create product
-  create: protectedProcedure
-    .input(
-      z.object({
-        categoryId: z.number(),
-        name: z.string(),
-        slug: z.string(),
-        description: z.string().optional(),
-        price: z.string(),
-        stock: z.number().default(0),
-        brand: z.string().optional(),
-        model: z.string().optional(),
-        storage: z.string().optional(),
-        ram: z.string().optional(),
-        color: z.string().optional(),
-        discount: z.number().default(0),
-        imageUrl: z.string().optional(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      if (ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN", message: "Apenas administradores" });
-      await createProduct(input);
-      return { success: true };
-    }),
-
-  // Upload image
-  uploadImage: protectedProcedure
-    .input(
-      z.object({
-        productId: z.number(),
-        base64: z.string(),
-        mimeType: z.string(),
-      })
-    )
-    .mutation(async ({ ctx, input }) => {
-      if (ctx.user.role !== "admin")
-        throw new TRPCError({ code: "FORBIDDEN", message: "Apenas administradores" });
-      const buffer = Buffer.from(input.base64, "base64");
-      const ext = input.mimeType.split("/")[1] ?? "jpg";
-      const key = `products/${input.productId}-${nanoid(8)}.${ext}`;
-      const { url } = await storagePut(key, buffer, input.mimeType);
-      await updateProductImage(input.productId, url);
-      return { url };
-    }),
 });
 
 // ─── Cart Router ──────────────────────────────────────────────────────────────
@@ -296,6 +286,181 @@ const ordersRouter = router({
     }),
 });
 
+// ─── Painel administrativo (somente role admin) ──────────────────────────────
+const adminRouter = router({
+  dashboard: adminProcedure.query(async () => {
+    try {
+      const [
+        totalProdutos,
+        totalPedidos,
+        totalUsuarios,
+        ultimosPedidos,
+        produtosEstoqueBaixo,
+      ] = await Promise.all([
+        adminContarProdutos(),
+        adminContarPedidos(),
+        adminContarUsuarios(),
+        adminUltimosPedidos(5),
+        adminProdutosEstoqueBaixo(10),
+      ]);
+      return {
+        totalProdutos,
+        totalPedidos,
+        totalUsuarios,
+        ultimosPedidos,
+        produtosEstoqueBaixo,
+      };
+    } catch (e) {
+      tratarErroBanco(e);
+    }
+  }),
+
+  produtosListar: adminProcedure.query(async () => {
+    try {
+      return await adminListarTodosProdutos();
+    } catch (e) {
+      tratarErroBanco(e);
+    }
+  }),
+
+  produtoPorId: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input }) => {
+      const p = await getProductById(input.id);
+      if (!p) throw new TRPCError({ code: "NOT_FOUND", message: "Produto não encontrado" });
+      return p;
+    }),
+
+  produtoCriar: adminProcedure.input(schemaProdutoAdmin).mutation(async ({ input }) => {
+    try {
+      const duplicado = await getProductBySlug(input.slug);
+      if (duplicado) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Já existe um produto com este slug.",
+        });
+      }
+      const productId = await createProduct({
+        ...input,
+        isActive: input.isActive ?? true,
+      });
+      return { success: true, productId };
+    } catch (e) {
+      if (e instanceof TRPCError) throw e;
+      tratarErroBanco(e);
+    }
+  }),
+
+  produtoAtualizar: adminProcedure
+    .input(schemaProdutoAdmin.extend({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      try {
+        const { id, ...campos } = input;
+        const atual = await getProductById(id);
+        if (!atual) throw new TRPCError({ code: "NOT_FOUND", message: "Produto não encontrado" });
+        if (campos.slug !== atual.slug) {
+          const duplicado = await getProductBySlug(campos.slug);
+          if (duplicado && duplicado.id !== id) {
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "Já existe outro produto com este slug.",
+            });
+          }
+        }
+        await atualizarProduto(id, campos);
+        return { success: true };
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        tratarErroBanco(e);
+      }
+    }),
+
+  produtoExcluir: adminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      try {
+        const modo = await excluirOuDesativarProduto(input.id);
+        return {
+          success: true,
+          modo: modo === "deleted" ? "removido" : "desativado",
+        };
+      } catch (e) {
+        tratarErroNegocio(e);
+      }
+    }),
+
+  produtoUploadImagem: adminProcedure
+    .input(
+      z.object({
+        productId: z.number(),
+        base64: z.string(),
+        mimeType: z.string(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const buffer = Buffer.from(input.base64, "base64");
+        const ext = input.mimeType.split("/")[1] ?? "jpg";
+        const key = `products/${input.productId}-${nanoid(8)}.${ext}`;
+        const { url } = await storagePut(key, buffer, input.mimeType);
+        await updateProductImage(input.productId, url);
+        return { url };
+      } catch (e) {
+        tratarErroBanco(e);
+      }
+    }),
+
+  pedidosListar: adminProcedure
+    .input(z.object({ status: statusPedidoEnum.optional() }).optional())
+    .query(async ({ input }) => {
+      try {
+        return await adminListarTodosPedidos(input?.status);
+      } catch (e) {
+        tratarErroBanco(e);
+      }
+    }),
+
+  pedidoAtualizarStatus: adminProcedure
+    .input(
+      z.object({
+        orderId: z.number(),
+        status: statusPedidoEnum,
+      })
+    )
+    .mutation(async ({ input }) => {
+      try {
+        await atualizarStatusPedido(input.orderId, input.status);
+        return { success: true };
+      } catch (e) {
+        tratarErroBanco(e);
+      }
+    }),
+
+  usuariosListar: adminProcedure.query(async () => {
+    try {
+      return await adminListarUsuarios();
+    } catch (e) {
+      tratarErroBanco(e);
+    }
+  }),
+
+  usuarioDefinirPapel: adminProcedure
+    .input(
+      z.object({
+        userId: z.number(),
+        role: z.enum(["user", "admin"]),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        await definirPapelUsuario(input.userId, input.role, ctx.user.id);
+        return { success: true };
+      } catch (e) {
+        tratarErroNegocio(e);
+      }
+    }),
+});
+
 // ─── Installments Calculator ──────────────────────────────────────────────────
 const installmentsRouter = router({
   calculate: publicProcedure
@@ -343,6 +508,7 @@ export const appRouter = router({
   cart: cartRouter,
   orders: ordersRouter,
   installments: installmentsRouter,
+  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

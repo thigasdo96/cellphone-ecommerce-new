@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, User, Menu, X, LogOut, Package } from "lucide-react";
+import { ShoppingCart, User, Menu, X, LogOut, Package, Shield } from "lucide-react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
@@ -83,6 +83,20 @@ export default function Navbar() {
 
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-6">
+            {isAuthenticated && user?.role === "admin" && (
+              <Link href="/admin">
+                <span
+                  className="flex items-center gap-1.5 text-sm font-semibold"
+                  style={{
+                    color: "var(--brand-green)",
+                    textShadow: "0 0 10px rgba(0,255,0,0.45)",
+                  }}
+                >
+                  <Shield size={16} />
+                  Painel Admin
+                </span>
+              </Link>
+            )}
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <span
@@ -238,6 +252,18 @@ export default function Navbar() {
             className="md:hidden py-4 border-t"
             style={{ borderColor: "rgba(0,255,0,0.15)" }}
           >
+            {isAuthenticated && user?.role === "admin" && (
+              <Link href="/admin">
+                <div
+                  className="flex items-center gap-2 px-4 py-3 text-sm font-semibold cursor-pointer"
+                  style={{ color: "var(--brand-green)" }}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <Shield size={16} />
+                  Painel Admin
+                </div>
+              </Link>
+            )}
             {navLinks.map((link) => (
               <Link key={link.href} href={link.href}>
                 <div

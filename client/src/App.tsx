@@ -13,8 +13,16 @@ import Parcelamento from "./pages/Parcelamento";
 import Mapa from "./pages/Mapa";
 import Pedidos from "./pages/Pedidos";
 import Conserto from "./pages/Conserto";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminProdutos from "./pages/admin/AdminProdutos";
+import AdminProdutoNovo from "./pages/admin/AdminProdutoNovo";
+import AdminProdutoEditar from "./pages/admin/AdminProdutoEditar";
+import AdminPedidos from "./pages/admin/AdminPedidos";
+import AdminPedidoDetalhe from "./pages/admin/AdminPedidoDetalhe";
+import AdminUsuarios from "./pages/admin/AdminUsuarios";
 
-function Router() {
+/** Rotas da loja (com Navbar principal) */
+function LojaRouter() {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
@@ -33,6 +41,21 @@ function Router() {
         </Switch>
       </main>
     </div>
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/admin/produtos/novo" component={AdminProdutoNovo} />
+      <Route path="/admin/produtos/:id/editar" component={AdminProdutoEditar} />
+      <Route path="/admin/produtos" component={AdminProdutos} />
+      <Route path="/admin/pedidos/:orderId" component={AdminPedidoDetalhe} />
+      <Route path="/admin/pedidos" component={AdminPedidos} />
+      <Route path="/admin/usuarios" component={AdminUsuarios} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route component={LojaRouter} />
+    </Switch>
   );
 }
 

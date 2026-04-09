@@ -1,4 +1,4 @@
-import { eq, desc, and, asc, count, like } from "drizzle-orm";
+import { eq, desc, and, asc, count, like, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -13,6 +13,7 @@ import {
   InsertProduct,
   InsertOrder,
   Product,
+  User,
 } from "../drizzle/schema";
 import { ENV } from "./_core/env";
 
@@ -68,6 +69,13 @@ export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  return result[0];
+}
+
+export async function getUserById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
   return result[0];
 }
 
@@ -183,10 +191,13 @@ export async function getProductById(id: number) {
   return result[0];
 }
 
-export async function createProduct(data: InsertProduct) {
+export async function createProduct(data: InsertProduct): Promise<number> {
   const db = await getDb();
   if (!db) throw new Error("DB not available");
   await db.insert(products).values(data);
+  const row = await db.select({ id: products.id }).from(products).where(eq(products.slug, data.slug)).limit(1);
+  if (!row[0]) throw new Error("Não foi possível obter o ID do produto criado");
+  return row[0].id;
 }
 
 export async function updateProductImage(productId: number, imageUrl: string) {
@@ -609,4 +620,163 @@ export async function getOrderWithItems(orderId: number) {
     .innerJoin(products, eq(orderItems.productId, products.id))
     .where(eq(orderItems.orderId, orderId));
   return { order, items };
+}
+
+// ─── Administração ───────────────────────────────────────────────────────────
+
+const ESTOQUE_BAIXO_LIMITE = 5;
+
+export async function adminContarProdutos(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const [{ n }] = await db.select({ n: count() }).from(products);
+  return n;
+}
+
+export async function adminContarPedidos(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const [{ n }] = await db.select({ n: count() }).from(orders);
+  return n;
+}
+
+export async function adminContarUsuarios(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const [{ n }] = await db.select({ n: count() }).from(users);
+  return n;
+}
+
+export async function adminContarAdmins(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const [{ n }] = await db.select({ n: count() }).from(users).where(eq(users.role, "admin"));
+  return n;
+}
+
+export async function adminUltimosPedidos(limite: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({
+      order: orders,
+      clienteNome: users.name,
+      clienteEmail: users.email,
+    })
+    .from(orders)
+    .leftJoin(users, eq(orders.userId, users.id))
+    .orderBy(desc(orders.createdAt))
+    .limit(limite);
+}
+
+export async function adminProdutosEstoqueBaixo(limite: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select()
+    .from(products)
+    .where(and(eq(products.isActive, true), lt(products.stock, ESTOQUE_BAIXO_LIMITE)))
+    .orderBy(asc(products.stock))
+    .limit(limite);
+}
+
+export async function adminListarTodosProdutos() {
+  const db = await getDb();
+  if (!db) return [];
+  return db
+    .select({
+      produto: products,
+      categoria: categories,
+    })
+    .from(products)
+    .innerJoin(categories, eq(products.categoryId, categories.id))
+    .orderBy(desc(products.id));
+}
+
+export async function atualizarProduto(
+  id: number,
+  dados: Partial<Omit<InsertProduct, "id">> & { id?: never }
+) {
+  const db = await getDb();
+  if (!db) throw new Error("Banco de dados indisponível");
+  const limpo = Object.fromEntries(
+    Object.entries(dados).filter(([, v]) => v !== undefined)
+  ) as Partial<Omit<InsertProduct, "id">>;
+  await db.update(products).set(limpo).where(eq(products.id, id));
+}
+
+export async function contarReferenciasProdutoEmPedidos(productId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const [{ n }] = await db
+    .select({ n: count() })
+    .from(orderItems)
+    .where(eq(orderItems.productId, productId));
+  return n;
+}
+
+/** Remove ou desativa produto: se já vendido, apenas desativa. */
+export async function excluirOuDesativarProduto(id: number): Promise<"deleted" | "deactivated"> {
+  const db = await getDb();
+  if (!db) throw new Error("Banco de dados indisponível");
+  const refs = await contarReferenciasProdutoEmPedidos(id);
+  if (refs > 0) {
+    await db.update(products).set({ isActive: false }).where(eq(products.id, id));
+    return "deactivated";
+  }
+  await db.delete(products).where(eq(products.id, id));
+  return "deleted";
+}
+
+export type StatusPedido = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled";
+
+export async function adminListarTodosPedidos(filtroStatus?: StatusPedido) {
+  const db = await getDb();
+  if (!db) return [];
+  const q = db
+    .select({
+      order: orders,
+      clienteNome: users.name,
+      clienteEmail: users.email,
+    })
+    .from(orders)
+    .leftJoin(users, eq(orders.userId, users.id));
+  if (filtroStatus) {
+    return q.where(eq(orders.status, filtroStatus)).orderBy(desc(orders.createdAt));
+  }
+  return q.orderBy(desc(orders.createdAt));
+}
+
+export async function atualizarStatusPedido(orderId: number, status: StatusPedido) {
+  const db = await getDb();
+  if (!db) throw new Error("Banco de dados indisponível");
+  await db.update(orders).set({ status }).where(eq(orders.id, orderId));
+}
+
+export async function adminListarUsuarios(): Promise<User[]> {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(users).orderBy(desc(users.createdAt));
+}
+
+export async function definirPapelUsuario(
+  userId: number,
+  role: "user" | "admin",
+  solicitanteId: number
+): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Banco de dados indisponível");
+
+  if (role === "user") {
+    const totalAdmins = await adminContarAdmins();
+    const alvo = await getUserById(userId);
+    if (alvo?.role === "admin" && totalAdmins <= 1) {
+      throw new Error("Não é possível remover o último administrador do sistema.");
+    }
+    if (userId === solicitanteId && alvo?.role === "admin") {
+      throw new Error("Você não pode remover sua própria permissão de administrador.");
+    }
+  }
+
+  await db.update(users).set({ role }).where(eq(users.id, userId));
 }
