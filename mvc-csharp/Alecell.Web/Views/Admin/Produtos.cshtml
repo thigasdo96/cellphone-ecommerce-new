@@ -1,0 +1,46 @@
+@model IReadOnlyList<(Product Produto, Category Categoria)>
+@{
+    ViewData["Title"] = "Produtos";
+}
+
+<h1 class="ale-page-title">Produtos</h1>
+<p class="ale-page-lead mb-4">CRUD alinhado às regras do projeto original (slug único, exclusão condicional).</p>
+
+<p><a class="btn btn-primary" asp-action="ProdutoEdit">+ Novo produto</a></p>
+
+<div class="ale-table-wrap">
+    <table class="table table-hover align-middle mb-0">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Nome</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Estoque</th>
+                <th>Ativo</th>
+                <th class="text-end">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (p, c) in Model)
+            {
+                <tr>
+                    <td>@p.Id</td>
+                    <td>@p.Name</td>
+                    <td>@c.Name</td>
+                    <td>R$ @p.Price.ToString("N2")</td>
+                    <td>@p.Stock</td>
+                    <td>@(p.IsActive ? "Sim" : "Não")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="ProdutoEdit" asp-route-id="@p.Id">Editar</a>
+                        <form asp-action="ProdutoExcluir" method="post" class="d-inline" onsubmit="return confirm('Excluir ou desativar este produto?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

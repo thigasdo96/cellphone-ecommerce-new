@@ -4,7 +4,7 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig } from "vite";
 
-// Configuração Vite do projeto ALECELL (frontend React + servidor Express em dev)
+// Frontend React — API em CellphoneEcommerce.API (C#)
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), jsxLocPlugin()],

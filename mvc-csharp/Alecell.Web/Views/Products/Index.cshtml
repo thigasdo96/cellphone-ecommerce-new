@@ -1,0 +1,107 @@
+@model ProductListPageVm
+@{
+    ViewData["Title"] = "Loja";
+}
+
+<section class="ale-hero">
+    <h1>Smartphones Apple & Xiaomi</h1>
+    <p>Até @StoreService.ItensPorPaginaMax itens por página · filtros e busca iguais ao catálogo original.</p>
+</section>
+
+<form method="get" class="row g-2 ale-filters" asp-controller="Products" asp-action="Index">
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Categoria</label>
+        <select name="category" class="form-select" onchange="this.form.submit()">
+            <option value="">Todas</option>
+            @foreach (var c in Model.Categories)
+            {
+                if (Model.CategorySlug == c.Slug)
+                {
+                    <option value="@c.Slug" selected>@c.Name</option>
+                }
+                else
+                {
+                    <option value="@c.Slug">@c.Name</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small text-muted mb-1">Ordenar</label>
+        <select name="ordenar" class="form-select" onchange="this.form.submit()">
+            @if (Model.Ordenar == "recentes")
+            {
+                <option value="recentes" selected>Mais recentes</option>
+            }
+            else
+            {
+                <option value="recentes">Mais recentes</option>
+            }
+            @if (Model.Ordenar == "menor")
+            {
+                <option value="menor" selected>Menor preço</option>
+            }
+            else
+            {
+                <option value="menor">Menor preço</option>
+            }
+            @if (Model.Ordenar == "maior")
+            {
+                <option value="maior" selected>Maior preço</option>
+            }
+            else
+            {
+                <option value="maior">Maior preço</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label small text-muted mb-1">Busca</label>
+        <input type="search" name="busca" value="@Model.Busca" class="form-control" placeholder="Nome do produto" />
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">Aplicar</button>
+    </div>
+    <input type="hidden" name="page" value="1" />
+</form>
+
+@if (Model.Produtos.Count == 0)
+{
+    <div class="alert alert-light border">Nenhum produto encontrado com os filtros atuais.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 ale-product-grid">
+        @foreach (var p in Model.Produtos)
+        {
+            <div class="col">
+                <article class="card ale-product-card h-100">
+                    @if (!string.IsNullOrEmpty(p.ImageUrl))
+                    {
+                        <img src="@p.ImageUrl" class="card-img-top" alt="@p.Name" style="object-fit:cover;height:200px;width:100%;" />
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="card-title h5">@p.Name</h2>
+                        <p class="card-text text-muted small mb-2">@(p.Brand) @(p.Model)</p>
+                        <p class="ale-price mt-auto mb-3">R$ @p.Price.ToString("N2")</p>
+                        <a class="btn btn-outline-primary w-100" asp-action="Detail" asp-route-id="@p.Slug">Ver detalhes</a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
+
+@if (Model.TotalPaginas > 1)
+{
+    <nav class="mt-5 d-flex justify-content-center" aria-label="Paginação">
+        <ul class="pagination flex-wrap">
+            @for (var i = 1; i <= Model.TotalPaginas; i++)
+            {
+                <li class="page-item @(i == Model.Pagina ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-category="@Model.CategorySlug" asp-route-ordenar="@Model.Ordenar" asp-route-busca="@Model.Busca">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

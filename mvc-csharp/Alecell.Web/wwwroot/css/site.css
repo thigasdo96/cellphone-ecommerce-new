@@ -1,0 +1,365 @@
+/* ALECELL — tema loja (MVC) */
+
+:root {
+  --ale-bg: #0f1419;
+  --ale-bg-elevated: #1a222d;
+  --ale-surface: #ffffff;
+  --ale-surface-muted: #f4f6f9;
+  --ale-border: rgba(15, 20, 25, 0.08);
+  --ale-text: #1a1f26;
+  --ale-text-muted: #5c6570;
+  --ale-accent: #2563eb;
+  --ale-accent-hover: #1d4ed8;
+  --ale-gold: #d4a012;
+  --ale-radius: 14px;
+  --ale-shadow: 0 8px 30px rgba(15, 20, 25, 0.08);
+  --ale-shadow-lg: 0 20px 50px rgba(15, 20, 25, 0.12);
+  --ale-font: "DM Sans", system-ui, sans-serif;
+  --ale-display: "Outfit", var(--ale-font);
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body.ale-body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--ale-font);
+  color: var(--ale-text);
+  background: linear-gradient(180deg, var(--ale-surface-muted) 0%, #eef1f6 40%, var(--ale-surface-muted) 100%);
+  background-attachment: fixed;
+}
+
+main.ale-main {
+  flex: 1;
+  padding-bottom: 2rem;
+}
+
+.ale-container {
+  max-width: 1140px;
+}
+
+/* Header */
+.ale-header {
+  background: linear-gradient(135deg, var(--ale-bg) 0%, #1e2a3a 100%);
+  box-shadow: var(--ale-shadow-lg);
+}
+
+.ale-navbar {
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+}
+
+.ale-navbar .navbar-brand {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  color: #fff !important;
+  text-decoration: none;
+}
+
+.ale-navbar .navbar-brand span {
+  color: var(--ale-gold);
+}
+
+.ale-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-weight: 500;
+  padding: 0.5rem 0.85rem !important;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.ale-navbar .nav-link:hover,
+.ale-navbar .nav-link:focus {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff !important;
+}
+
+.ale-navbar .navbar-text {
+  color: rgba(255, 255, 255, 0.65) !important;
+  font-size: 0.9rem;
+}
+
+.ale-navbar .btn-link.nav-link {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* Alerts */
+.ale-alerts .alert {
+  border: none;
+  border-radius: var(--ale-radius);
+  box-shadow: var(--ale-shadow);
+}
+
+/* Page shell */
+.ale-page {
+  padding-top: 1.25rem;
+}
+
+.ale-page-title {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: clamp(1.75rem, 3vw, 2.15rem);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.35rem;
+}
+
+.ale-page-lead {
+  color: var(--ale-text-muted);
+  max-width: 42rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Hero strip (listagens) */
+.ale-hero {
+  background: linear-gradient(135deg, var(--ale-surface) 0%, #f8fafc 100%);
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ale-shadow);
+}
+
+.ale-hero h1 {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem 0;
+}
+
+.ale-hero p {
+  margin: 0;
+  color: var(--ale-text-muted);
+  font-size: 0.95rem;
+}
+
+/* Filter bar */
+.ale-filters {
+  background: var(--ale-surface);
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--ale-shadow);
+}
+
+.ale-filters .form-select,
+.ale-filters .form-control {
+  border-radius: 10px;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: var(--ale-accent);
+  --bs-btn-border-color: var(--ale-accent);
+  --bs-btn-hover-bg: var(--ale-accent-hover);
+  --bs-btn-hover-border-color: var(--ale-accent-hover);
+  --bs-btn-active-bg: var(--ale-accent-hover);
+  --bs-btn-active-border-color: var(--ale-accent-hover);
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 0.5rem 1.1rem;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ale-accent);
+  --bs-btn-border-color: var(--ale-accent);
+  --bs-btn-hover-bg: var(--ale-accent);
+  --bs-btn-hover-border-color: var(--ale-accent);
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-success {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-secondary,
+.btn-danger,
+.btn-sm {
+  border-radius: 8px;
+}
+
+/* Product cards */
+.ale-product-grid .col {
+  display: flex;
+}
+
+.ale-product-card {
+  background: var(--ale-surface);
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  overflow: hidden;
+  box-shadow: var(--ale-shadow);
+  transition: transform 0.2s ease, box-shadow 0.25s ease;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ale-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ale-shadow-lg);
+}
+
+.ale-product-card .card-img-top {
+  background: linear-gradient(180deg, #eef2f7, #e2e8f0);
+}
+
+.ale-product-card .card-title {
+  font-family: var(--ale-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.ale-price {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--ale-accent);
+}
+
+/* Product detail */
+.ale-detail-img {
+  border-radius: var(--ale-radius);
+  border: 1px solid var(--ale-border);
+  box-shadow: var(--ale-shadow);
+  background: #fff;
+}
+
+.ale-detail-title {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+}
+
+.ale-detail-meta {
+  color: var(--ale-text-muted);
+  font-size: 0.95rem;
+}
+
+.ale-detail-price {
+  font-family: var(--ale-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--ale-accent);
+  letter-spacing: -0.02em;
+}
+
+/* Tables */
+.ale-table-wrap {
+  background: var(--ale-surface);
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  box-shadow: var(--ale-shadow);
+  overflow: hidden;
+}
+
+.ale-table-wrap table {
+  margin-bottom: 0;
+}
+
+.ale-table-wrap thead {
+  background: var(--ale-surface-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Pagination */
+.pagination .page-link {
+  border-radius: 10px !important;
+  margin: 0 2px;
+  border: 1px solid var(--ale-border);
+  color: var(--ale-text);
+}
+
+.pagination .page-item.active .page-link {
+  background: var(--ale-accent);
+  border-color: var(--ale-accent);
+}
+
+/* Auth card */
+.ale-auth-card {
+  max-width: 440px;
+  margin: 0 auto;
+  background: var(--ale-surface);
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  padding: 2rem;
+  box-shadow: var(--ale-shadow-lg);
+}
+
+.ale-auth-card h1 {
+  font-family: var(--ale-display);
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Admin stat cards */
+.ale-stat-card {
+  border: 1px solid var(--ale-border);
+  border-radius: var(--ale-radius);
+  box-shadow: var(--ale-shadow);
+  background: var(--ale-surface);
+}
+
+.ale-stat-card .display-6 {
+  font-family: var(--ale-display);
+  font-weight: 800;
+  color: var(--ale-accent);
+}
+
+/* Footer */
+.ale-footer {
+  margin-top: auto;
+  padding: 1.25rem 0;
+  background: var(--ale-bg);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.875rem;
+}
+
+.ale-footer a {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* Forms */
+.form-control,
+.form-select {
+  border-radius: 10px;
+}
+
+.form-label {
+  font-weight: 500;
+  color: var(--ale-text);
+}
+
+/* Focus */
+.btn:focus,
+.form-control:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.25);
+  border-color: var(--ale-accent);
+}
+
+/* Reviews */
+.ale-review-list .list-group-item {
+  border-radius: 10px !important;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--ale-border);
+}

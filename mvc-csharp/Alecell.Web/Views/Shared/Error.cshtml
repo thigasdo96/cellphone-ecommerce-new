@@ -1,0 +1,14 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erro";
+}
+
+<div class="ale-hero text-center py-5">
+    <h1 class="ale-page-title text-danger">Algo deu errado</h1>
+    <p class="ale-page-lead mx-auto">Não foi possível concluir a operação. Tente novamente em instantes.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-muted mb-0">Request ID: <code>@Model.RequestId</code></p>
+    }
+    <p class="mt-4 mb-0"><a class="btn btn-primary" asp-controller="Products" asp-action="Index">Ir à loja</a></p>
+</div>

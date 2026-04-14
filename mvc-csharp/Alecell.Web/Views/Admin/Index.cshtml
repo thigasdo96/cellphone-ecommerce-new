@@ -1,0 +1,78 @@
+@model AdminDashboardVm
+@{
+    ViewData["Title"] = "Admin";
+}
+
+<h1 class="ale-page-title">Painel</h1>
+<p class="ale-page-lead">Visão geral da loja.</p>
+
+<div class="row g-3 mb-5">
+    <div class="col-md-4">
+        <div class="card ale-stat-card h-100">
+            <div class="card-body">
+                <p class="text-muted small text-uppercase mb-1">Produtos</p>
+                <p class="display-6 mb-0">@Model.TotalProdutos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card ale-stat-card h-100">
+            <div class="card-body">
+                <p class="text-muted small text-uppercase mb-1">Pedidos</p>
+                <p class="display-6 mb-0">@Model.TotalPedidos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card ale-stat-card h-100">
+            <div class="card-body">
+                <p class="text-muted small text-uppercase mb-1">Usuários</p>
+                <p class="display-6 mb-0">@Model.TotalUsuarios</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3" style="font-family: var(--ale-display); font-weight: 700;">Últimos pedidos</h2>
+<div class="ale-table-wrap mb-5">
+    <table class="table table-sm mb-0">
+        <thead>
+            <tr><th>#</th><th>Cliente</th><th>Total</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var (o, nome, email) in Model.UltimosPedidos)
+            {
+                <tr>
+                    <td>@o.Id</td>
+                    <td>@(nome ?? email ?? "?")</td>
+                    <td>R$ @o.TotalAmount.ToString("N2")</td>
+                    <td><span class="badge rounded-pill text-bg-secondary">@o.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mb-3" style="font-family: var(--ale-display); font-weight: 700;">Estoque baixo (&lt; 5)</h2>
+@if (Model.EstoqueBaixo.Count == 0)
+{
+    <p class="text-muted">Nenhum produto com estoque crítico.</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var p in Model.EstoqueBaixo)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@p.Name</span>
+                <span class="badge text-bg-warning text-dark">@p.Stock un.</span>
+            </li>
+        }
+    </ul>
+}
+
+<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" asp-action="Produtos">Gerir produtos</a>
+    <a class="btn btn-outline-primary" asp-action="Pedidos">Gerir pedidos</a>
+    <a class="btn btn-outline-primary" asp-action="Usuarios">Usuários</a>
+</div>

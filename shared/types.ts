@@ -1,7 +1,6 @@
 /**
- * Unified type exports
- * Import shared types from this single entry point.
+ * Tipos compartilhados (sem Drizzle — backend legado Node foi removido).
+ * Use CellphoneEcommerce.API para dados.
  */
 
-export type * from "../drizzle/schema";
 export * from "./_core/errors";

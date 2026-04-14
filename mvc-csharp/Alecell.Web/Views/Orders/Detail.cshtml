@@ -1,0 +1,57 @@
+@model (Order Order, IReadOnlyList<(OrderItem Item, Product Product)> Items)
+@{
+    ViewData["Title"] = $"Pedido #{Model.Order.Id}";
+    var o = Model.Order;
+}
+
+<h1 class="ale-page-title">Pedido #@o.Id</h1>
+<p class="ale-page-lead mb-4">Resumo da compra e itens.</p>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="ale-hero h-100 mb-0">
+            <h2 class="h6 text-muted text-uppercase">Status</h2>
+            <p class="mb-2"><span class="badge text-bg-primary fs-6">@o.Status</span></p>
+            <p class="small text-muted mb-0">@o.CreatedAt.ToLocalTime().ToString("F")</p>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="ale-hero h-100 mb-0">
+            <h2 class="h6 text-muted text-uppercase">Pagamento</h2>
+            <p class="mb-1">@o.PaymentMethod · @o.Installments x R$ @(o.InstallmentValue?.ToString("N2") ?? "—")</p>
+            <p class="ale-detail-price mb-0" style="font-size:1.5rem;">R$ @o.TotalAmount.ToString("N2")</p>
+        </div>
+    </div>
+</div>
+
+<div class="ale-hero mb-4">
+    <h2 class="h6 text-muted text-uppercase">Entrega</h2>
+    <p class="mb-0">@o.DeliveryAddress</p>
+</div>
+
+<h2 class="h5 mb-3" style="font-family: var(--ale-display); font-weight: 700;">Itens</h2>
+<div class="ale-table-wrap">
+    <table class="table mb-0">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Qtd</th>
+                <th>Preço unit.</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (item, product) in Model.Items)
+            {
+                <tr>
+                    <td>@product.Name</td>
+                    <td>@item.Quantity</td>
+                    <td>R$ @item.UnitPrice.ToString("N2")</td>
+                    <td>R$ @((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="mt-4 mb-0"><a asp-action="Index" class="text-decoration-none">← Meus pedidos</a></p>

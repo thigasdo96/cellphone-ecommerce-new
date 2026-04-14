@@ -1,0 +1,89 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var reviews = ViewBag.Reviews as IReadOnlyList<Review> ?? Array.Empty<Review>();
+}
+
+<div class="row g-4 g-lg-5 align-items-start">
+    <div class="col-lg-5">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" class="img-fluid ale-detail-img w-100" alt="@Model.Name" />
+        }
+        else
+        {
+            <div class="ale-detail-img ratio ratio-1x1 bg-light d-flex align-items-center justify-content-center text-muted">Sem imagem</div>
+        }
+    </div>
+    <div class="col-lg-7">
+        <p class="text-uppercase small text-muted mb-1">@(Model.Category?.Name ?? "Produto")</p>
+        <h1 class="ale-detail-title">@Model.Name</h1>
+        <p class="ale-detail-meta">@Model.Brand @Model.Model · @Model.Storage · @Model.Ram · @Model.Color</p>
+        <p class="ale-detail-price">R$ @Model.Price.ToString("N2")</p>
+        <div class="mb-4 text-secondary" style="line-height:1.7;">@Model.Description</div>
+
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-controller="Cart" asp-action="Add" method="post" class="row g-2 align-items-end flex-wrap">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <div class="col-auto">
+                    <label class="form-label mb-0">Quantidade</label>
+                    <input type="number" name="quantity" value="1" min="1" max="100" class="form-control" style="width:5.5rem" />
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary btn-lg">Adicionar ao carrinho</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Entrar para comprar</a>
+                <span class="text-muted small">Login simula OAuth (OpenId).</span>
+            </div>
+        }
+    </div>
+</div>
+
+<section class="mt-5 pt-4 border-top">
+    <h2 class="h4 mb-3" style="font-family: var(--ale-display); font-weight: 700;">Avaliações</h2>
+    @if (reviews.Count == 0)
+    {
+        <p class="text-muted">Nenhuma avaliação ainda. Seja o primeiro.</p>
+    }
+    else
+    {
+        <ul class="list-group ale-review-list mb-4">
+            @foreach (var r in reviews)
+            {
+                <li class="list-group-item">
+                    <span class="badge text-bg-primary me-2">@r.Rating/5</span>
+                    @(string.IsNullOrEmpty(r.Comment) ? "Sem comentário." : r.Comment)
+                </li>
+            }
+        </ul>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <h3 class="h5 mb-3">Sua opinião</h3>
+        <form asp-controller="Products" asp-action="AddReview" method="post" class="row g-3" style="max-width: 32rem;">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="ProductId" value="@Model.Id" />
+            <div class="col-12 col-sm-4">
+                <label class="form-label">Nota</label>
+                <input type="number" name="Rating" value="5" min="1" max="5" class="form-control" />
+            </div>
+            <div class="col-12">
+                <label class="form-label">Comentário</label>
+                <textarea name="Comment" class="form-control" rows="3" placeholder="Opcional"></textarea>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-outline-primary">Publicar avaliação</button>
+            </div>
+        </form>
+    }
+</section>
+
+<p class="mt-5 mb-0"><a asp-action="Index" class="text-decoration-none">← Voltar ao catálogo</a></p>

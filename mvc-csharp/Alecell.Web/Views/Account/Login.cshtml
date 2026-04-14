@@ -1,0 +1,35 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<div class="py-4 py-md-5">
+    <div class="ale-auth-card">
+        <h1 class="text-center">Entrar</h1>
+        <p class="text-muted text-center small mb-4">Informe um <strong>OpenId</strong> único. Opcional: <code>OwnerOpenId</code> no appsettings para virar admin.</p>
+
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-3">
+                <label asp-for="OpenId" class="form-label"></label>
+                <input asp-for="OpenId" class="form-control" autocomplete="username" placeholder="ex.: oauth|12345" />
+                <span asp-validation-for="OpenId" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" placeholder="Como deve aparecer" />
+            </div>
+            <div class="mb-4">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" placeholder="seu@email.com" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">Continuar</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

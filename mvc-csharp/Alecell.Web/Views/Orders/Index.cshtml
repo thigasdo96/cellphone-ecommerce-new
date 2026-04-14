@@ -1,0 +1,43 @@
+@model IReadOnlyList<Order>
+@{
+    ViewData["Title"] = "Meus pedidos";
+}
+
+<h1 class="ale-page-title">Meus pedidos</h1>
+<p class="ale-page-lead">Acompanhe status e detalhes de cada compra.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="ale-hero text-center py-4">
+        <p class="text-muted mb-3">Você ainda não fez pedidos.</p>
+        <a class="btn btn-primary" asp-controller="Products" asp-action="Index">Explorar loja</a>
+    </div>
+}
+else
+{
+    <div class="ale-table-wrap">
+        <table class="table table-striped align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td>@o.Id</td>
+                        <td>@o.CreatedAt.ToLocalTime().ToString("g")</td>
+                        <td><span class="badge rounded-pill text-bg-secondary">@o.Status</span></td>
+                        <td>R$ @o.TotalAmount.ToString("N2")</td>
+                        <td><a asp-action="Detail" asp-route-id="@o.Id">Detalhes</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

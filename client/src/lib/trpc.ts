@@ -1,7 +1,11 @@
 import { createTRPCReact } from "@trpc/react-query";
-import type { inferRouterOutputs } from "@trpc/server";
-import type { AppRouter } from "../../../server/routers";
 
-export const trpc = createTRPCReact<AppRouter>();
+/**
+ * O servidor Express/tRPC em `server/` foi removido.
+ * O front ainda referencia tRPC em vários pontos; substitua por chamadas HTTP à CellphoneEcommerce.API.
+ * Tipagem provisória para o projeto compilar.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const trpc = createTRPCReact<any>();
 
-export type RouterOutputs = inferRouterOutputs<AppRouter>;
+export type RouterOutputs = Record<string, unknown>;

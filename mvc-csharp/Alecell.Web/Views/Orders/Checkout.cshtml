@@ -1,0 +1,58 @@
+@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var total = (decimal)(ViewBag.Total ?? 0m);
+    var parcelas = ViewBag.Parcelas as List<(int N, string Label, decimal Total)> ?? new();
+}
+
+<h1 class="ale-page-title">Finalizar pedido</h1>
+<p class="ale-page-lead">Endereço obrigatório · parcelamento sistema Price (1,99% a.m. quando parcelado no cartão).</p>
+
+<div class="row g-4">
+    <div class="col-lg-5 order-lg-2">
+        <div class="ale-hero mb-0">
+            <h2 class="h6 text-muted text-uppercase">Total de referência</h2>
+            <p class="ale-detail-price mb-2">R$ @total.ToString("N2")</p>
+            <p class="small text-muted mb-0">O valor final considera juros conforme parcelas escolhidas.</p>
+        </div>
+    </div>
+    <div class="col-lg-7 order-lg-1">
+        <form asp-action="Checkout" method="post" class="ale-auth-card" style="max-width: none;">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+            <div class="mb-3">
+                <label asp-for="DeliveryAddress" class="form-label"></label>
+                <textarea asp-for="DeliveryAddress" class="form-control" rows="3" placeholder="Rua, número, bairro, cidade, CEP"></textarea>
+                <span asp-validation-for="DeliveryAddress" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="PaymentMethod" class="form-label"></label>
+                <select asp-for="PaymentMethod" class="form-select">
+                    <option value="credit_card">Cartão de crédito</option>
+                    <option value="pix">PIX (à vista)</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label asp-for="Installments" class="form-label"></label>
+                <select asp-for="Installments" class="form-select">
+                    @foreach (var p in parcelas)
+                    {
+                        if (p.N == Model.Installments)
+                        {
+                            <option value="@p.N" selected>@p.Label</option>
+                        }
+                        else
+                        {
+                            <option value="@p.N">@p.Label</option>
+                        }
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Confirmar pedido</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

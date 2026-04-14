@@ -1,0 +1,80 @@
+@model IReadOnlyList<(Order Order, string? ClienteNome, string? ClienteEmail)>
+@{
+    ViewData["Title"] = "Pedidos";
+    var status = ViewBag.Status as string;
+}
+
+<h1 class="ale-page-title">Pedidos</h1>
+<p class="ale-page-lead">Filtrar e atualizar status dos pedidos.</p>
+
+<form method="get" class="row g-2 mb-4 ale-filters">
+    <div class="col-auto">
+        <label class="form-label small text-muted mb-1">Status</label>
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            @if (string.IsNullOrEmpty(status))
+            {
+                <option value="" selected>Todos</option>
+            }
+            else
+            {
+                <option value="">Todos</option>
+            }
+            @foreach (var st in new[] { "pending", "confirmed", "shipped", "delivered", "cancelled" })
+            {
+                if (status == st)
+                {
+                    <option value="@st" selected>@st</option>
+                }
+                else
+                {
+                    <option value="@st">@st</option>
+                }
+            }
+        </select>
+    </div>
+</form>
+
+<div class="ale-table-wrap">
+    <table class="table table-striped align-middle mb-0">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th style="min-width:14rem">Alterar</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (o, nome, email) in Model)
+            {
+                <tr>
+                    <td>@o.Id</td>
+                    <td>@(nome ?? email ?? "?")</td>
+                    <td>R$ @o.TotalAmount.ToString("N2")</td>
+                    <td><span class="badge rounded-pill text-bg-secondary">@o.Status</span></td>
+                    <td>
+                        <form asp-action="PedidoStatus" method="post" class="d-flex gap-1 flex-wrap align-items-center">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="OrderId" value="@o.Id" />
+                            <select name="Status" class="form-select form-select-sm" style="min-width:7rem">
+                                @foreach (var s in new[] { "pending", "confirmed", "shipped", "delivered", "cancelled" })
+                                {
+                                    if (o.Status == s)
+                                    {
+                                        <option value="@s" selected>@s</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@s">@s</option>
+                                    }
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
